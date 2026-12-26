@@ -5,13 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Solaris Bank | Secure Digital Banking</title>
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background: #0a0c0f; }
+    .hero { background: linear-gradient(160deg, #0A2540 0%, #061a2e 60%, #0a0c0f 100%); padding: 7rem 1.5rem 5rem; }
+    .logo-text { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.5px; color: #fff; margin-left: 0.6rem; }
+  </style>
 </head>
 <body>
   <header>
     <nav>
       <a href="index.html" class="logo">
-        <img src="1794342197899.jpg" alt="Solaris Bank" style="height:42px; width:auto;">
-        <span style="margin-left:0.5rem; font-weight:700;">Solaris Bank</span>
+        <img src="1794342197899.jpg" alt="Solaris Bank" style="height:40px; width:auto; border-radius:6px;">
+        <span class="logo-text">Solaris Bank</span>
       </a>
       <button class="burger" aria-label="Menu" id="burgerBtn">☰</button>
       <ul id="navMenu">
@@ -19,7 +24,6 @@
         <li><a href="login.html">Login</a></li>
         <li><a href="signup.html">Open Account</a></li>
         <li><a href="#features">Features</a></li>
-        <li><a href="contact.html">Support</a></li>
       </ul>
       <div class="nav-actions">
         <a href="login.html" class="btn btn-outline">Log In</a>
@@ -32,7 +36,7 @@
     <div class="hero-inner" style="grid-template-columns:1fr;">
       <div style="text-align:center;">
         <span class="badge">Secure Digital Banking</span>
-        <h1>Banking Made Simple. Powered by Trust.</h1>
+        <h1>Banking Made Simple.<br>Powered by Trust.</h1>
         <p>Solaris Bank offers seamless transfers, peer-to-peer payments, cheque deposits, savings goals, and investment options — all with real-time USD and BTC balances, protected by email OTP login and KYC verification.</p>
         <div class="hero-btns" style="justify-content:center;">
           <a href="signup.html" class="btn">Open an Account</a>
@@ -42,8 +46,8 @@
     </div>
   </section>
 
-  <section class="section" id="features" style="text-align:center;">
-    <div class="section-label">Core Features</div>
+  <section class="section" id="features" style="text-align:center; background:#0a0c0f;">
+    <div class="section-label">CORE FEATURES</div>
     <h2>Everything You Need in One Place</h2>
     <div class="cards">
       <div class="card"><div class="icon">🔄</div><h3>Transfers</h3><p>Send money quickly and securely to any bank account with confirmation and OTP protection.</p></div>
@@ -68,12 +72,10 @@
   <script>
     const burgerBtn = document.getElementById('burgerBtn');
     const navMenu = document.getElementById('navMenu');
-
     burgerBtn.addEventListener('click', () => {
       navMenu.classList.toggle('open');
       burgerBtn.textContent = navMenu.classList.contains('open') ? '✕' : '☰';
     });
-
     document.querySelectorAll('#navMenu a').forEach(a => {
       a.addEventListener('click', () => {
         navMenu.classList.remove('open');
