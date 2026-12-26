@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Solaris Bank</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-container { max-width: 420px; margin: 4rem auto; padding: 2rem; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border); }
+    .auth-container h1 { text-align: center; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.9rem; }
+    .form-group input { width: 100%; padding: 0.75rem; background: #0d0f12; border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 1rem; }
+    .otp-section { display: none; margin-top: 1.5rem; }
+    .note { font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="index.html" class="logo">
+        <img src="1794342197899.jpg" alt="Solaris Bank" style="height:42px; width:auto;">
+        <span style="margin-left:0.5rem; font-weight:700;">Solaris Bank</span>
+      </a>
+      <div class="nav-actions">
+        <a href="signup.html" class="btn">Open Account</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="auth-container">
+    <h1>Log In</h1>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" required placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn" style="width:100%;">Continue</button>
+    </form>
+
+    <div class="otp-section" id="otpSection">
+      <p style="text-align:center; margin-bottom:1rem;">An OTP has been sent to your email.</p>
+      <div class="form-group">
+        <label for="otp">Enter 6-digit OTP</label>
+        <input type="text" id="otp" maxlength="6" placeholder="000000" style="text-align:center; letter-spacing:0.5em;">
+      </div>
+      <button class="btn" style="width:100%;" onclick="verifyOTP()">Verify & Log In</button>
+    </div>
+
+    <p class="note">This is a prototype. In the full version, OTP is sent via email and verified securely.</p>
+    <p class="note" style="margin-top:0.5rem;"><a href="signup.html" style="color:var(--emerald);">Don't have an account? Sign up</a></p>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      document.getElementById('otpSection').style.display = 'block';
+      this.style.display = 'none';
+    });
+
+    function verifyOTP() {
+      const otp = document.getElementById('otp').value;
+      if (otp.length === 6) {
+        alert('OTP verified (demo). Redirecting to dashboard...');
+        window.location.href = 'dashboard.html';
+      } else {
+        alert('Please enter a 6-digit OTP');
+      }
+    }
+  </script>
+</body>
+</html>
