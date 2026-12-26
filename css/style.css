@@ -1,12 +1,12 @@
 /* Solaris Bank – Black, Grey & White Theme */
 :root {
-  --bg: #111111;
-  --bg-card: #1a1a1a;
-  --bg-elevated: #181818;
+  --bg: #1c1c1c;
+  --bg-card: #252525;
+  --bg-elevated: #222222;
   --white: #ffffff;
   --text: #ffffff;
   --text-muted: #a0a0a0;
-  --border: #2a2a2a;
+  --border: #333333;
   --accent: #ffffff;
 }
 
@@ -25,7 +25,7 @@ body {
 }
 
 header {
-  background: #0f0f0f;
+  background: #181818;
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
@@ -115,7 +115,7 @@ nav a:hover, nav a.active { color: #cccccc; }
 .hero {
   padding: 7rem 1.5rem 5rem;
   text-align: center;
-  background: #111111;
+  background: #1c1c1c;
 }
 
 .hero-inner {
@@ -125,7 +125,7 @@ nav a:hover, nav a.active { color: #cccccc; }
 
 .badge {
   display: inline-block;
-  background: #1a1a1a;
+  background: #252525;
   color: #cccccc;
   padding: 0.4rem 1rem;
   border-radius: 20px;
@@ -158,7 +158,7 @@ nav a:hover, nav a.active { color: #cccccc; }
   max-width: 1200px;
   margin: 0 auto;
   padding: 4.5rem 1.5rem;
-  background: #111111;
+  background: #1c1c1c;
 }
 
 .section-label {
@@ -198,7 +198,7 @@ nav a:hover, nav a.active { color: #cccccc; }
 .icon {
   width: 44px;
   height: 44px;
-  background: #222;
+  background: #2a2a2a;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -209,7 +209,7 @@ nav a:hover, nav a.active { color: #cccccc; }
 }
 
 .invest-banner {
-  background: #1a1a1a;
+  background: #252525;
   color: var(--white);
   text-align: center;
   padding: 4rem 1.5rem;
@@ -221,7 +221,7 @@ nav a:hover, nav a.active { color: #cccccc; }
 .invest-banner p { color: #b0b0b0; max-width: 600px; margin: 0 auto 1.75rem; }
 
 footer {
-  background: #0f0f0f;
+  background: #181818;
   color: #666;
   text-align: center;
   padding: 1.75rem;
@@ -237,7 +237,7 @@ footer {
     top: 100%;
     left: 0;
     right: 0;
-    background: #0f0f0f;
+    background: #181818;
     flex-direction: column;
     padding: 1rem 1.5rem 1.5rem;
     gap: 0.75rem;
