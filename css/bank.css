@@ -1,0 +1,172 @@
+/* Solaris Bank – Professional Banking Theme */
+:root {
+  --bg: #0f1114;
+  --bg-card: #1a1d21;
+  --navy: #0A2540;
+  --emerald: #00A86B;
+  --emerald-bright: #00c853;
+  --white: #ffffff;
+  --text: #e8eaed;
+  --text-muted: #a0a4a8;
+  --border: #2a2e33;
+  --success: #00A86B;
+  --danger: #ff4d4f;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+header {
+  background: #0d0f12;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 0;
+}
+
+nav {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--white);
+  text-decoration: none;
+}
+
+.logo span { color: var(--emerald); }
+
+.btn {
+  display: inline-block;
+  background: var(--emerald);
+  color: #000;
+  padding: 0.7rem 1.4rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.btn:hover { background: var(--emerald-bright); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid #444;
+}
+
+.hero {
+  padding: 6rem 1.5rem 4rem;
+  text-align: center;
+  background: linear-gradient(135deg, var(--navy) 0%, #061a2e 100%);
+}
+
+.hero h1 {
+  font-size: 2.8rem;
+  margin-bottom: 1rem;
+  color: var(--white);
+}
+
+.hero p {
+  font-size: 1.15rem;
+  color: #d0d7de;
+  max-width: 600px;
+  margin: 0 auto 2rem;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.balance-box {
+  background: linear-gradient(135deg, var(--emerald) 0%, #008f5a 100%);
+  color: #000;
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.balance-box h2 { font-size: 2.4rem; margin: 0.5rem 0; }
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.action-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+
+.action-btn:hover { border-color: var(--emerald); }
+
+form label {
+  display: block;
+  margin: 1rem 0 0.4rem;
+  font-weight: 500;
+}
+
+input, select {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #1e2226;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.kyc-status {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+
+.kyc-pending { background: #3d2a00; color: #ffc107; }
+.kyc-approved { background: #0d3320; color: var(--emerald); }
+
+footer {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: 2rem; }
+  nav { padding: 0 1rem; }
+}
