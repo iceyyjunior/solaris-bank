@@ -6,74 +6,99 @@
   <title>Dashboard | Solaris Bank</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
-    .balance-card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; padding: 2rem; text-align: center; margin-bottom: 2rem; }
-    .balance-usd { font-size: 2.6rem; font-weight: 700; color: #ffffff; letter-spacing: -0.5px; }
-    .balance-btc { font-size: 1rem; color: #a0a0a0; margin-top: 0.5rem; }
-    .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 2rem 0; }
-    .action-btn { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 14px; padding: 1.5rem 1rem; text-align: center; text-decoration: none; color: #ffffff; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
-    .action-btn:hover { border-color: #ffffff; }
-    .action-icon { width: 48px; height: 48px; background: #222; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-    .action-icon svg { width: 24px; height: 24px; stroke: #ffffff; fill: none; stroke-width: 2; }
-    .action-btn span { font-size: 0.95rem; font-weight: 500; }
+    body { padding-bottom: 80px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; }
+    .greeting { display: flex; align-items: center; gap: 0.75rem; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; background: #222; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+    .balance-card { background: #1a1a1a; border-radius: 20px; padding: 1.5rem; margin: 0 1.25rem 1rem; border: 1px solid #2a2a2a; }
+    .balance-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .balance-amount { font-size: 2rem; font-weight: 700; margin: 0.5rem 0; }
+    .add-btn { background: transparent; border: 1.5px solid #fff; color: #fff; padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.85rem; }
+    .recent-tx { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1.25rem; font-size: 0.85rem; color: #a0a0a0; }
+    .quick-row { display: flex; justify-content: space-around; background: #1a1a1a; margin: 0 1.25rem 1rem; border-radius: 16px; padding: 1.25rem 0.5rem; border: 1px solid #2a2a2a; }
+    .quick-item { text-align: center; text-decoration: none; color: #fff; font-size: 0.8rem; }
+    .quick-icon { width: 52px; height: 52px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; }
+    .quick-icon svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 2; }
+    .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem 0.5rem; background: #1a1a1a; margin: 0 1.25rem 1.5rem; border-radius: 16px; padding: 1.25rem 0.75rem; border: 1px solid #2a2a2a; }
+    .service-item { text-align: center; text-decoration: none; color: #fff; font-size: 0.75rem; }
+    .service-icon { width: 40px; height: 40px; margin: 0 auto 0.4rem; display: flex; align-items: center; justify-content: center; }
+    .service-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; }
+    .promo { background: #1a1a1a; margin: 0 1.25rem 1.5rem; border-radius: 16px; padding: 1.25rem; border: 1px solid #2a2a2a; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a0a0a; border-top: 1px solid #2a2a2a; display: flex; justify-content: space-around; padding: 0.6rem 0; }
+    .bottom-nav a { text-align: center; text-decoration: none; color: #888; font-size: 0.7rem; }
+    .bottom-nav a.active { color: #fff; }
+    .bottom-nav svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; display: block; margin: 0 auto 0.2rem; }
   </style>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="index.html" class="logo">
-        <img src="1794342197899.jpg" alt="Solaris Bank" style="height:42px; width:auto; border-radius:6px;">
-        <span style="margin-left:0.5rem; font-weight:700;">Solaris Bank</span>
-      </a>
-      <div class="nav-actions">
-        <a href="index.html" class="btn btn-outline">Log Out</a>
+  <div class="top-bar">
+    <div class="greeting">
+      <div class="avatar">S</div>
+      <div>
+        <div style="font-weight:600;">Hi, User</div>
+        <div style="font-size:0.8rem; color:#888;">Solaris Bank</div>
       </div>
-    </nav>
-  </header>
-
-  <div class="section" style="padding-top: 2rem;">
-    <h1 style="margin-bottom: 1.5rem;">Welcome back</h1>
-
-    <div class="balance-card">
-      <div style="color:#a0a0a0; font-size:0.9rem; margin-bottom:0.25rem;">Available Balance</div>
-      <div class="balance-usd">$12,450.75</div>
-      <div class="balance-btc">≈ 0.142 BTC <span style="font-size:0.85rem;">(live rate)</span></div>
     </div>
-
-    <div class="actions">
-      <a href="transfer.html" class="action-btn">
-        <div class="action-icon"><svg viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg></div>
-        <span>Transfer</span>
-      </a>
-      <a href="p2p.html" class="action-btn">
-        <div class="action-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
-        <span>P2P</span>
-      </a>
-      <a href="cheque.html" class="action-btn">
-        <div class="action-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
-        <span>Cheque</span>
-      </a>
-      <a href="savings.html" class="action-btn">
-        <div class="action-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
-        <span>Savings</span>
-      </a>
-      <a href="invest.html" class="action-btn">
-        <div class="action-icon"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
-        <span>Invest</span>
-      </a>
-      <a href="kyc.html" class="action-btn">
-        <div class="action-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-        <span>KYC</span>
-      </a>
-    </div>
-
-    <h2 style="margin: 2rem 0 1rem;">Recent Activity</h2>
-    <div class="card">
-      <p style="color:#a0a0a0;">No recent transactions yet. Complete a transfer or deposit to see activity here.</p>
+    <div style="display:flex; gap:1rem; align-items:center;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
     </div>
   </div>
 
-  <footer>
-    <p>&copy; 2026 Solaris Bank. All rights reserved.</p>
-  </footer>
+  <div class="balance-card">
+    <div class="balance-header">
+      <span style="font-size:0.9rem;">Available</span>
+      <button class="add-btn">+ Add Money</button>
+    </div>
+    <div class="balance-amount">$12,450.75</div>
+    <div style="color:#a0a0a0; font-size:0.9rem;">≈ 0.142 BTC</div>
+  </div>
+
+  <div class="recent-tx">
+    <span>✓ Transfer received — +$500.00</span>
+    <span>Transactions ›</span>
+  </div>
+
+  <div class="quick-row">
+    <a href="p2p.html" class="quick-item">
+      <div class="quick-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+      P2P
+    </a>
+    <a href="transfer.html" class="quick-item">
+      <div class="quick-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg></div>
+      To Bank
+    </a>
+    <a href="savings.html" class="quick-item">
+      <div class="quick-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+      Save
+    </a>
+  </div>
+
+  <div class="services-grid">
+    <a href="transfer.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg></div>Transfer</a>
+    <a href="cheque.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>Cheque</a>
+    <a href="invest.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>Invest</a>
+    <a href="kyc.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>KYC</a>
+    <a href="savings.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>Goals</a>
+    <a href="p2p.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Contacts</a>
+    <a href="#" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>More</a>
+  </div>
+
+  <div class="promo">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-weight:600; margin-bottom:0.25rem;">Refer & Earn</div>
+        <div style="font-size:0.85rem; color:#a0a0a0;">Invite friends and earn rewards</div>
+      </div>
+      <button class="btn" style="padding:0.5rem 1.25rem; border-radius:20px;">GO</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a>
+    <a href="savings.html"><svg viewBox="0 0 24 24"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>Savings</a>
+    <a href="invest.html"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg>Invest</a>
+    <a href="transfer.html"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Cards</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Me</a>
+  </div>
 </body>
 </html>
