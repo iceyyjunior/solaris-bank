@@ -6,14 +6,14 @@
   <title>Dashboard | Solaris Bank</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
-    .balance-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; text-align: center; margin-bottom: 2rem; }
-    .balance-usd { font-size: 2.6rem; font-weight: 700; color: var(--emerald); letter-spacing: -0.5px; }
-    .balance-btc { font-size: 1rem; color: var(--text-muted); margin-top: 0.5rem; }
+    .balance-card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; padding: 2rem; text-align: center; margin-bottom: 2rem; }
+    .balance-usd { font-size: 2.6rem; font-weight: 700; color: #ffffff; letter-spacing: -0.5px; }
+    .balance-btc { font-size: 1rem; color: #a0a0a0; margin-top: 0.5rem; }
     .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 2rem 0; }
-    .action-btn { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem 1rem; text-align: center; text-decoration: none; color: var(--text); transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
-    .action-btn:hover { border-color: var(--emerald); transform: translateY(-2px); }
-    .action-icon { width: 48px; height: 48px; background: rgba(0, 168, 107, 0.12); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-    .action-icon svg { width: 24px; height: 24px; stroke: var(--emerald); fill: none; stroke-width: 2; }
+    .action-btn { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 14px; padding: 1.5rem 1rem; text-align: center; text-decoration: none; color: #ffffff; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+    .action-btn:hover { border-color: #ffffff; }
+    .action-icon { width: 48px; height: 48px; background: #222; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+    .action-icon svg { width: 24px; height: 24px; stroke: #ffffff; fill: none; stroke-width: 2; }
     .action-btn span { font-size: 0.95rem; font-weight: 500; }
   </style>
 </head>
@@ -34,7 +34,7 @@
     <h1 style="margin-bottom: 1.5rem;">Welcome back</h1>
 
     <div class="balance-card">
-      <div style="color:var(--text-muted); font-size:0.9rem; margin-bottom:0.25rem;">Available Balance</div>
+      <div style="color:#a0a0a0; font-size:0.9rem; margin-bottom:0.25rem;">Available Balance</div>
       <div class="balance-usd">$12,450.75</div>
       <div class="balance-btc">≈ 0.142 BTC <span style="font-size:0.85rem;">(live rate)</span></div>
     </div>
@@ -68,7 +68,7 @@
 
     <h2 style="margin: 2rem 0 1rem;">Recent Activity</h2>
     <div class="card">
-      <p style="color:var(--text-muted);">No recent transactions yet. Complete a transfer or deposit to see activity here.</p>
+      <p style="color:#a0a0a0;">No recent transactions yet. Complete a transfer or deposit to see activity here.</p>
     </div>
   </div>
 
