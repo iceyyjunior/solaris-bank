@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Solaris Bank</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .balance-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; text-align: center; margin-bottom: 2rem; }
+    .balance-usd { font-size: 2.8rem; font-weight: 700; color: var(--emerald); }
+    .balance-btc { font-size: 1.1rem; color: var(--text-muted); margin-top: 0.5rem; }
+    .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin: 2rem 0; }
+    .action-btn { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem 0.75rem; text-align: center; text-decoration: none; color: var(--text); transition: border-color 0.2s; }
+    .action-btn:hover { border-color: var(--emerald); }
+    .action-btn div { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="index.html" class="logo">
+        <img src="1794342197899.jpg" alt="Solaris Bank" style="height:42px; width:auto;">
+        <span style="margin-left:0.5rem; font-weight:700;">Solaris Bank</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline">Log Out</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="section" style="padding-top: 2rem;">
+    <h1 style="margin-bottom: 1.5rem;">Welcome back</h1>
+
+    <div class="balance-card">
+      <div style="color:var(--text-muted); font-size:0.9rem;">Available Balance</div>
+      <div class="balance-usd">$12,450.75</div>
+      <div class="balance-btc">≈ 0.142 BTC <span style="font-size:0.85rem;">(live rate)</span></div>
+    </div>
+
+    <div class="actions">
+      <a href="transfer.html" class="action-btn"><div>🔄</div>Transfer</a>
+      <a href="p2p.html" class="action-btn"><div>👥</div>P2P</a>
+      <a href="cheque.html" class="action-btn"><div>📄</div>Cheque</a>
+      <a href="savings.html" class="action-btn"><div>💰</div>Savings</a>
+      <a href="invest.html" class="action-btn"><div>📈</div>Invest</a>
+      <a href="kyc.html" class="action-btn"><div>🔐</div>KYC</a>
+    </div>
+
+    <h2 style="margin: 2rem 0 1rem;">Recent Activity</h2>
+    <div class="card">
+      <p style="color:var(--text-muted);">No recent transactions yet. Complete a transfer or deposit to see activity here.</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Solaris Bank. All rights reserved.</p>
+  </footer>
+</body>
+</html>
