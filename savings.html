@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Savings | Solaris Bank</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .form-card { max-width: 500px; margin: 2rem auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.9rem; }
+    .form-group input { width: 100%; padding: 0.75rem; background: #0d0f12; border: 1px solid var(--border); border-radius: 6px; color: var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="index.html" class="logo">
+        <img src="1794342197899.jpg" alt="Solaris Bank" style="height:40px; width:auto; border-radius:6px;">
+        <span class="logo-text">Solaris Bank</span>
+      </a>
+      <div class="nav-actions">
+        <a href="dashboard.html" class="btn btn-outline">Dashboard</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="section">
+    <h1 style="text-align:center;">Savings Goals</h1>
+    <p style="text-align:center; color:var(--text-muted); margin-bottom:1rem;">Create and track personal savings targets</p>
+    <div class="form-card">
+      <form>
+        <div class="form-group"><label>Goal Name</label><input type="text" required placeholder="e.g. Emergency Fund"></div>
+        <div class="form-group"><label>Target Amount (USD)</label><input type="number" step="0.01" required></div>
+        <div class="form-group"><label>Target Date</label><input type="date"></div>
+        <button type="button" class="btn" style="width:100%;" onclick="alert('Savings goal created (demo).')">Create Goal</button>
+      </form>
+    </div>
+    <div class="card" style="max-width:500px; margin:2rem auto;">
+      <h3>Example Goal</h3>
+      <p>Vacation Fund — $2,400 / $5,000</p>
+      <div style="background:#1e2226; height:8px; border-radius:4px; margin-top:0.5rem;"><div style="background:var(--emerald); width:48%; height:100%; border-radius:4px;"></div></div>
+    </div>
+  </div>
+</body>
+</html>
