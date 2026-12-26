@@ -1,2 +1,3 @@
-# solaris-energy-group
-Solaris Energy Group – Industrial solar distributor &amp; installer website (factories only). Stuttgart, Germany. Official JA Solar distributor.
+# Solaris Bank
+
+Solaris Bank is a digital banking app designed to help customers manage their banking in one place.
