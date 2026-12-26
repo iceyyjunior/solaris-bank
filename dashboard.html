@@ -7,32 +7,66 @@
   <link rel="stylesheet" href="css/style.css">
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { padding-bottom: 90px; background: #121212; }
+    body { padding-bottom: 90px; background: #121212; color: #fff; transition: background 0.3s, color 0.3s; }
+    body.light { background: #f5f5f5; color: #111; }
+
     .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.25rem; }
     .greeting { display: flex; align-items: center; gap: 0.75rem; }
     .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(145deg, #2e2e2e, #1a1a1a); display: flex; align-items: center; justify-content: center; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+    body.light .avatar { background: linear-gradient(145deg, #ffe066, #ffd000); color: #111; }
+
     .balance-card { background: linear-gradient(160deg, #1e1e1e 0%, #161616 100%); border-radius: 22px; padding: 1.6rem; margin: 0 1.25rem 1.2rem; border: 1px solid #2e2e2e; box-shadow: 0 12px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04); }
+    body.light .balance-card { background: #fff; border: 1px solid #eee; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+
     .balance-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
     .balance-amount { font-size: 2.1rem; font-weight: 700; margin: 0.5rem 0; letter-spacing: -0.5px; }
     .add-btn { background: linear-gradient(145deg, #333, #222); color: #fff; border: 1px solid #3a3a3a; padding: 0.5rem 1.15rem; border-radius: 22px; font-size: 0.85rem; font-weight: 600; transition: transform 0.12s; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    body.light .add-btn { background: linear-gradient(145deg, #ffd000, #ffb700); color: #111; border: none; }
     .add-btn:active { transform: scale(0.96); }
+
     .recent-tx { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 1.25rem; font-size: 0.85rem; color: #999; }
+    body.light .recent-tx { color: #666; }
+
     .quick-row { display: flex; justify-content: space-around; background: #181818; margin: 0 1.25rem 1.2rem; border-radius: 22px; padding: 1.5rem 0.5rem; border: 1px solid #2a2a2a; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    body.light .quick-row { background: #fff; border: 1px solid #eee; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
     .quick-item { text-align: center; text-decoration: none; color: #fff; font-size: 0.8rem; transition: transform 0.12s; }
+    body.light .quick-item { color: #111; }
     .quick-item:active { transform: scale(0.94); }
     .quick-icon { width: 58px; height: 58px; background: linear-gradient(145deg, #2c2c2c, #1f1f1f); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.65rem; border: 1px solid #3a3a3a; box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+    body.light .quick-icon { background: linear-gradient(145deg, #ffd000, #ffb700); border: none; }
     .quick-icon svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 2; }
+    body.light .quick-icon svg { stroke: #111; }
+
     .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.3rem 0.5rem; background: #181818; margin: 0 1.25rem 1.5rem; border-radius: 22px; padding: 1.5rem 0.75rem; border: 1px solid #2a2a2a; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    body.light .services-grid { background: #fff; border: 1px solid #eee; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
     .service-item { text-align: center; text-decoration: none; color: #fff; font-size: 0.75rem; transition: transform 0.12s; }
+    body.light .service-item { color: #111; }
     .service-item:active { transform: scale(0.92); }
     .service-icon { width: 44px; height: 44px; background: linear-gradient(145deg, #2a2a2a, #1e1e1e); border-radius: 14px; margin: 0 auto 0.45rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    body.light .service-icon { background: linear-gradient(145deg, #ffd000, #ffb700); }
     .service-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; }
+    body.light .service-icon svg { stroke: #111; }
+
     .promo { background: linear-gradient(160deg, #1e1e1e, #161616); margin: 0 1.25rem 1.5rem; border-radius: 22px; padding: 1.3rem; border: 1px solid #2a2a2a; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    body.light .promo { background: #fff; border: 1px solid #eee; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #101010; border-top: 1px solid #2a2a2a; display: flex; justify-content: space-around; padding: 0.65rem 0; box-shadow: 0 -6px 20px rgba(0,0,0,0.5); }
+    body.light .bottom-nav { background: #fff; border-top: 1px solid #eee; box-shadow: 0 -4px 16px rgba(0,0,0,0.06); }
     .bottom-nav a { text-align: center; text-decoration: none; color: #777; font-size: 0.7rem; transition: transform 0.12s; }
+    body.light .bottom-nav a { color: #666; }
     .bottom-nav a:active { transform: scale(0.92); }
     .bottom-nav a.active { color: #fff; }
+    body.light .bottom-nav a.active { color: #111; }
     .bottom-nav svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; display: block; margin: 0 auto 0.2rem; }
+
+    /* Theme switch */
+    .theme-switch { display: flex; align-items: center; gap: 0.4rem; }
+    .switch { position: relative; width: 46px; height: 26px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #333; transition: 0.3s; border-radius: 26px; }
+    .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; transition: 0.3s; border-radius: 50%; }
+    input:checked + .slider { background: #ffd000; }
+    input:checked + .slider:before { transform: translateX(20px); background: #111; }
   </style>
 </head>
 <body>
@@ -41,21 +75,24 @@
       <div class="avatar">S</div>
       <div>
         <div style="font-weight:600;">Hi, User</div>
-        <div style="font-size:0.8rem; color:#888;">Solaris Bank</div>
+        <div style="font-size:0.8rem; color:#888;" class="subtext">Solaris Bank</div>
       </div>
     </div>
-    <div style="display:flex; gap:1rem; align-items:center;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+    <div class="theme-switch">
+      <label class="switch">
+        <input type="checkbox" id="themeToggle">
+        <span class="slider"></span>
+      </label>
     </div>
   </div>
 
   <div class="balance-card">
     <div class="balance-header">
-      <span style="font-size:0.9rem; color:#aaa;">Available</span>
+      <span style="font-size:0.9rem;" class="muted">Available</span>
       <button class="add-btn">+ Add Money</button>
     </div>
     <div class="balance-amount">$12,450.75</div>
-    <div style="color:#888; font-size:0.9rem;">≈ 0.142 BTC</div>
+    <div style="font-size:0.9rem;" class="muted">≈ 0.142 BTC</div>
   </div>
 
   <div class="recent-tx">
@@ -92,9 +129,9 @@
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <div>
         <div style="font-weight:600; margin-bottom:0.25rem;">Refer & Earn</div>
-        <div style="font-size:0.85rem; color:#999;">Invite friends and earn rewards</div>
+        <div style="font-size:0.85rem;" class="muted">Invite friends and earn rewards</div>
       </div>
-      <button class="btn" style="padding:0.5rem 1.25rem; border-radius:20px; background:#fff; color:#000;">GO</button>
+      <button class="btn" style="padding:0.5rem 1.25rem; border-radius:20px;">GO</button>
     </div>
   </div>
 
@@ -105,5 +142,26 @@
     <a href="transfer.html"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Cards</a>
     <a href="#"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Me</a>
   </div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const body = document.body;
+
+    // Load saved preference
+    if (localStorage.getItem('theme') === 'light') {
+      body.classList.add('light');
+      toggle.checked = true;
+    }
+
+    toggle.addEventListener('change', () => {
+      if (toggle.checked) {
+        body.classList.add('light');
+        localStorage.setItem('theme', 'light');
+      } else {
+        body.classList.remove('light');
+        localStorage.setItem('theme', 'dark');
+      }
+    });
+  </script>
 </body>
 </html>
