@@ -9,6 +9,14 @@
     body { background: #0a0c0f; }
     .hero { background: linear-gradient(160deg, #0A2540 0%, #061a2e 60%, #0a0c0f 100%); padding: 7rem 1.5rem 5rem; }
     .prototype-note { max-width: 760px; margin: 1.5rem auto 0; font-size: 0.85rem; color: #b0b0b0; }
+    .site-footer { padding: 2rem 1.5rem; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.25rem; }
+    .footer-brand { color: #fff; font-weight: 700; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; }
+    .footer-links a { color: #b0b0b0; text-decoration: none; }
+    .footer-links a:hover { color: #fff; }
+    .footer-note { flex-basis: 100%; color: #888; font-size: 0.85rem; }
+    @media (max-width: 600px) { .footer-inner { justify-content: center; text-align: center; } .footer-links { justify-content: center; } }
   </style>
 </head>
 <body>
@@ -18,13 +26,12 @@
       <button class="burger" aria-label="Menu" id="burgerBtn">☰</button>
       <ul id="navMenu">
         <li><a href="index.html" class="active">Home</a></li>
-        <li><a href="login.html">Login</a></li>
-        <li><a href="signup.html">Open Account</a></li>
-        <li><a href="#features">Features</a></li>
+        <li><a href="#features">Banking Services</a></li>
+        <li><a href="dashboard.html">App Preview</a></li>
       </ul>
       <div class="nav-actions">
-        <a href="login.html" class="btn btn-outline">Log In</a>
-        <a href="signup.html" class="btn">Open Account</a>
+        <a href="login.html" class="btn btn-outline">Sign In</a>
+        <a href="signup.html" class="btn">Create Demo Account</a>
       </div>
     </nav>
   </header>
@@ -62,8 +69,21 @@
     <a href="dashboard.html" class="btn" style="background:#000; color:#fff;">Explore the App Preview</a>
   </section>
 
-  <footer>
-    <p>&copy; 2026 Solaris Bank. Prototype for demonstration only; no banking services are provided.</p>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="index.html">Solaris Bank</a>
+      <nav aria-label="Banking services">
+        <ul class="footer-links">
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="transfer.html">Transfers</a></li>
+          <li><a href="p2p.html">Payments</a></li>
+          <li><a href="savings.html">Savings</a></li>
+          <li><a href="cheque.html">Cheque Deposits</a></li>
+          <li><a href="invest.html">Investments</a></li>
+        </ul>
+      </nav>
+      <p class="footer-note">&copy; 2026 Solaris Bank. Demonstration prototype only. No banking services are provided and actions do not move money.</p>
+    </div>
   </footer>
 
   <script>
