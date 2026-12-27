@@ -1,8 +1,12 @@
 {
   "rewrites": [
     {
-      "source": "/api/neon-auth/:path*",
-      "destination": "/api/neon-auth-proxy?__neon_path=:path*"
+      "source": "/api/auth/:path*",
+      "destination": "/api/index?__route=auth&__auth_path=:path*"
+    },
+    {
+      "source": "/api/profile",
+      "destination": "/api/index?__route=profile"
     }
   ]
 }

@@ -15,30 +15,38 @@
     <aside class="auth-aside" aria-labelledby="authAsideHeading">
       <div class="eyebrow">SOLARIS BANK · GET STARTED</div>
       <h2 id="authAsideHeading">A better view<br>starts here.</h2>
-      <p>Create your account with a few details. We’ll verify your email with a one-time code.</p>
-      <div class="auth-aside-points"><div><span>01</span><strong>Your name and email</strong></div><div><span>02</span><strong>A password you choose</strong></div><div><span>03</span><strong>A one-time email code</strong></div></div>
-      <div class="auth-aside-art" aria-hidden="true"><span class="auth-art-ring"></span><span class="auth-art-core">S</span><span class="auth-art-orbit"></span></div>
+      <p>Create your account with your details. We’ll verify your email and secure your first sign-in with a one-time code.</p>
+      <div class="auth-aside-points"><div><span>01</span><strong>Your account details</strong></div><div><span>02</span><strong>A password you choose</strong></div><div><span>03</span><strong>Email verification and sign-in code</strong></div></div>
+      <div class="auth-aside-art" aria-hidden="true"><span class="auth-art-ring"></span><span class="auth-art-core">$</span><span class="auth-art-orbit"></span></div>
     </aside>
     <section class="auth-card" aria-labelledby="signupHeading">
-    <h1 id="signupHeading">Create your account</h1><p class="auth-intro">Start with your name, email, and a password.</p>
-    <form id="signupForm" novalidate>
-      <div class="form-group"><label for="fullName">Full name</label><input id="fullName" name="name" type="text" autocomplete="name" required maxlength="100" placeholder="Your name"></div>
-      <div class="form-group"><label for="signupEmail">Email address</label><input id="signupEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-      <div class="form-group"><label for="signupPassword">Password</label><input id="signupPassword" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"><p class="form-help">Use at least 8 characters.</p></div>
-      <p id="signupStatus" class="status-message" aria-live="polite"></p><button id="signupSubmit" class="btn" type="submit" style="width:100%">Create account</button>
-    </form>
-    <section id="verifyPanel" class="hidden" aria-labelledby="verifyHeading"><h2 id="verifyHeading">Check your email</h2><p class="auth-intro">Enter the one-time code sent to <strong id="verificationEmail"></strong>.</p>
-      <form id="verifyForm" novalidate><div class="form-group"><label for="verificationCode">Email verification code</label><input id="verificationCode" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="6-digit code"></div>
-        <p id="verifyStatus" class="status-message" aria-live="polite"></p><button id="verifySubmit" class="btn" type="submit" style="width:100%">Verify email</button><button id="resendCode" class="btn btn-outline" type="button" style="width:100%; margin-top:.65rem">Send a new code</button>
+      <h1 id="signupHeading">Create your account</h1><p class="auth-intro">Enter your account and contact details.</p>
+      <form id="signupForm" novalidate>
+        <div class="form-group"><label for="fullName">Full name</label><input id="fullName" name="name" type="text" autocomplete="name" required maxlength="100" placeholder="Your full name"></div>
+        <div class="form-group"><label for="dateOfBirth">Date of birth</label><input id="dateOfBirth" name="date_of_birth" type="date" autocomplete="bday" required></div>
+        <div class="form-group"><label for="homeAddress">Home address</label><textarea id="homeAddress" name="home_address" autocomplete="street-address" rows="3" maxlength="500" required placeholder="Street address, city, region and postal code"></textarea></div>
+        <div class="form-group"><label for="taxId">Tax ID</label><input id="taxId" name="tax_id" type="text" autocomplete="off" required maxlength="64" placeholder="Your tax identification number"></div>
+        <div class="form-group"><label for="phoneNumber">Phone number</label><input id="phoneNumber" name="phone_number" type="tel" autocomplete="tel" required maxlength="32" placeholder="Your phone number"></div>
+        <div class="form-group"><label for="signupEmail">Email address</label><input id="signupEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+        <div class="form-group"><label for="signupPassword">Password</label><input id="signupPassword" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"><p class="form-help">Use at least 8 characters.</p></div>
+        <p id="signupStatus" class="status-message" aria-live="polite"></p><button id="signupSubmit" class="btn" type="submit" style="width:100%">Create account</button>
       </form>
-    </section>
-    <section id="verifiedPanel" class="hidden" aria-live="polite"><h2>Email verified</h2><p class="auth-intro">Your email is verified. Sign in with your email and password to continue.</p><a class="btn" href="login.html" style="width:100%">Go to sign in</a></section>
-    <p class="auth-foot">Already have an account? <a href="login.html">Sign in</a></p>
+      <section id="verifyPanel" class="hidden" aria-labelledby="verifyHeading">
+        <h2 id="verifyHeading">Check your email</h2><p id="verifyIntro" class="auth-intro">Enter the one-time code sent to <strong id="verificationEmail"></strong>.</p>
+        <form id="verifyForm" novalidate>
+          <div class="form-group"><label id="verificationCodeLabel" for="verificationCode">Email verification code</label><input id="verificationCode" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="6-digit code"></div>
+          <p id="verifyStatus" class="status-message" aria-live="polite"></p><button id="verifySubmit" class="btn" type="submit" style="width:100%">Verify email</button><button id="resendCode" class="btn btn-outline" type="button" style="width:100%; margin-top:.65rem">Send a new code</button><button id="retryProfileSave" class="btn btn-outline hidden" type="button" style="width:100%; margin-top:.65rem">Retry account setup</button>
+        </form>
+      </section>
+      <section id="verifiedPanel" class="hidden" aria-live="polite"><h2>Account created</h2><p class="auth-intro">Your email and sign-in code are verified, and your account details are saved.</p><a class="btn" href="dashboard.html" style="width:100%">Continue to account</a></section>
+      <p class="auth-foot">Already have an account? <a href="login.html">Sign in</a></p>
     </section>
   </main>
   <script type="module">
-    import { authClient } from './js/auth.js';
+    import { authClient, profileApi } from './js/auth.js';
+
     const signupForm = document.getElementById('signupForm');
+    const verifyForm = document.getElementById('verifyForm');
     const verifyPanel = document.getElementById('verifyPanel');
     const verifiedPanel = document.getElementById('verifiedPanel');
     const signupStatus = document.getElementById('signupStatus');
@@ -46,66 +54,173 @@
     const emailInput = document.getElementById('signupEmail');
     const submitButton = document.getElementById('signupSubmit');
     const verifyButton = document.getElementById('verifySubmit');
-    function showStatus(element, message, state = '') { element.textContent = message; element.dataset.state = state; }
-    function getErrorMessage(error) { return error instanceof Error ? error.message : 'Something went wrong. Please try again.'; }
-    function currentEmail() { return (emailInput.value || sessionStorage.getItem('solaris-pending-email') || '').trim().toLowerCase(); }
-    function showVerification(email) {
-      emailInput.value = email;
+    const resendButton = document.getElementById('resendCode');
+    const retryButton = document.getElementById('retryProfileSave');
+    let pendingEmail = '';
+    let pendingPassword = '';
+    let pendingProfile = null;
+    let verificationMode = 'email';
+    let emailVerified = false;
+    let mfaVerified = false;
+
+    function showStatus(element, message, state = '') {
+      element.textContent = message;
+      element.dataset.state = state;
+    }
+    function getErrorMessage(error) {
+      return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
+    }
+    function currentEmail() {
+      return (pendingEmail || emailInput.value || '').trim().toLowerCase();
+    }
+    function collectProfile() {
+      return {
+        full_name: document.getElementById('fullName').value.trim(),
+        date_of_birth: document.getElementById('dateOfBirth').value,
+        home_address: document.getElementById('homeAddress').value.trim(),
+        tax_id: document.getElementById('taxId').value.trim(),
+        phone_number: document.getElementById('phoneNumber').value.trim(),
+      };
+    }
+    function showVerification(email, mode = 'email') {
+      pendingEmail = email;
+      verificationMode = mode;
+      document.getElementById('verifyHeading').textContent = mode === 'mfa' ? 'Secure your sign-in' : 'Check your email';
+      document.getElementById('verifyIntro').innerHTML = mode === 'mfa'
+        ? 'Enter the sign-in code sent to <strong id="verificationEmail"></strong>. A new code is required every time you sign in.'
+        : 'Enter the one-time code sent to <strong id="verificationEmail"></strong> to verify your email address.';
       document.getElementById('verificationEmail').textContent = email;
+      document.getElementById('verificationCodeLabel').textContent = mode === 'mfa' ? 'Email sign-in code' : 'Email verification code';
+      verifyButton.textContent = mode === 'mfa' ? 'Verify and finish setup' : 'Verify email';
+      document.getElementById('verificationCode').value = '';
       signupForm.classList.add('hidden');
       verifyPanel.classList.remove('hidden');
       document.getElementById('verificationCode').focus();
     }
-    const savedEmail = sessionStorage.getItem('solaris-pending-email');
-    if (savedEmail) showVerification(savedEmail);
+    async function activeSession() {
+      const result = await authClient.getSession();
+      if (result.error) throw result.error;
+      return result.data;
+    }
+    async function saveAccountDetails() {
+      if (!pendingProfile) throw new Error('Your account details are no longer available on this page. Please complete them in account settings.');
+      const session = await activeSession();
+      if (!session?.session || !session?.user) throw new Error('Your sign-in needs to be completed again before account details can be saved.');
+      const result = await profileApi.upsert(pendingProfile);
+      if (result.error) throw result.error;
+
+      ['fullName', 'dateOfBirth', 'homeAddress', 'taxId', 'phoneNumber', 'signupEmail', 'signupPassword'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      pendingProfile = null;
+      pendingPassword = '';
+      pendingEmail = '';
+      verifyPanel.classList.add('hidden');
+      verifiedPanel.classList.remove('hidden');
+    }
+    async function startFirstLoginMfa() {
+      const result = await authClient.signIn.email({ email: currentEmail(), password: pendingPassword, rememberMe: true });
+      if (result.error) throw result.error;
+      if (result.data?.twoFactorRedirect !== true || !result.data?.twoFactorMethods?.includes('otp')) {
+        // Never accept a session from signup without the second factor.
+        const session = await activeSession();
+        if (session?.user) await authClient.signOut();
+        throw new Error('The account did not enter the required email-code step. Please sign in again or contact support.');
+      }
+      showVerification(currentEmail(), 'mfa');
+      const sendResult = await authClient.twoFactor.sendOtp();
+      if (sendResult.error) throw sendResult.error;
+      showStatus(verifyStatus, 'A sign-in code has been sent. Check your inbox.', 'success');
+    }
+
     signupForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!signupForm.reportValidity()) return;
       submitButton.disabled = true;
       showStatus(signupStatus, 'Creating your account…');
-      const email = currentEmail();
+      pendingEmail = emailInput.value.trim().toLowerCase();
+      pendingPassword = document.getElementById('signupPassword').value;
+      pendingProfile = collectProfile();
+      emailVerified = false;
+      mfaVerified = false;
       try {
-        const signupResult = await authClient.signUp.email({ name: document.getElementById('fullName').value.trim(), email, password: document.getElementById('signupPassword').value });
-        if (signupResult.error) throw signupResult.error;
-        sessionStorage.setItem('solaris-pending-email', email);
+        const result = await authClient.signUp.email({
+          name: pendingProfile.full_name,
+          email: pendingEmail,
+          password: pendingPassword,
+        });
+        if (result.error) throw result.error;
         document.getElementById('signupPassword').value = '';
-        showVerification(email);
-        showStatus(verifyStatus, 'A verification code has been sent. Check your inbox.');
+        showVerification(pendingEmail, 'email');
+        showStatus(verifyStatus, 'An email verification code has been sent. Check your inbox.', 'success');
       } catch (error) {
+        pendingProfile = null;
+        pendingPassword = '';
         showStatus(signupStatus, getErrorMessage(error), 'error');
         submitButton.disabled = false;
       }
     });
-    document.getElementById('verifyForm').addEventListener('submit', async (event) => {
+
+    verifyForm.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!event.currentTarget.reportValidity()) return;
+      if (!verifyForm.reportValidity()) return;
       verifyButton.disabled = true;
-      showStatus(verifyStatus, 'Verifying your email…');
+      const code = document.getElementById('verificationCode').value.trim();
       try {
-        const result = await authClient.emailOtp.verifyEmail({ email: currentEmail(), otp: document.getElementById('verificationCode').value.trim() });
+        if (verificationMode === 'email') {
+          showStatus(verifyStatus, 'Verifying your email…');
+          const result = await authClient.emailOtp.verifyEmail({ email: currentEmail(), otp: code });
+          if (result.error) throw result.error;
+          emailVerified = true;
+          if (!pendingPassword) throw new Error('Your email is verified. Sign in with your password to complete account setup.');
+          showStatus(verifyStatus, 'Email verified. Sending the separate sign-in code…', 'success');
+          await startFirstLoginMfa();
+          return;
+        }
+
+        showStatus(verifyStatus, 'Checking your sign-in code…');
+        const result = await authClient.twoFactor.verifyOtp({ code });
         if (result.error) throw result.error;
-        sessionStorage.removeItem('solaris-pending-email');
-        const sessionResult = result.data?.session ? result : await authClient.getSession();
-        if (sessionResult.error) throw sessionResult.error;
-        if (sessionResult.data?.session && sessionResult.data?.user) { window.location.replace('dashboard.html'); return; }
-        verifyPanel.classList.add('hidden');
-        verifiedPanel.classList.remove('hidden');
+        mfaVerified = true;
+        pendingPassword = '';
+        await saveAccountDetails();
       } catch (error) {
         showStatus(verifyStatus, getErrorMessage(error), 'error');
+        if (mfaVerified && pendingProfile) retryButton.classList.remove('hidden');
+      } finally {
         verifyButton.disabled = false;
       }
     });
-    document.getElementById('resendCode').addEventListener('click', async (event) => {
-      const button = event.currentTarget;
-      button.disabled = true;
+
+    resendButton.addEventListener('click', async () => {
+      resendButton.disabled = true;
       showStatus(verifyStatus, 'Sending a new code…');
       try {
-        const resendResult = await authClient.emailOtp.sendVerificationOtp({ email: currentEmail(), type: 'email-verification' });
-        if (resendResult.error) throw resendResult.error;
+        if (verificationMode === 'mfa') {
+          const result = await authClient.twoFactor.sendOtp();
+          if (result.error) throw result.error;
+        } else {
+          const result = await authClient.emailOtp.sendVerificationOtp({ email: currentEmail(), type: 'email-verification' });
+          if (result.error) throw result.error;
+        }
         showStatus(verifyStatus, 'A new code has been sent. Check your inbox.', 'success');
       } catch (error) {
         showStatus(verifyStatus, getErrorMessage(error), 'error');
-      } finally { button.disabled = false; }
+      } finally {
+        resendButton.disabled = false;
+      }
+    });
+
+    retryButton.addEventListener('click', async () => {
+      retryButton.disabled = true;
+      showStatus(verifyStatus, 'Finishing account setup…');
+      try {
+        await saveAccountDetails();
+      } catch (error) {
+        showStatus(verifyStatus, getErrorMessage(error), 'error');
+      } finally {
+        retryButton.disabled = false;
+      }
     });
   </script>
 </body>

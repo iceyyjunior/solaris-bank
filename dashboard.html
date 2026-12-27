@@ -13,7 +13,7 @@
   <header class="site-header">
     <nav class="site-nav" aria-label="Account navigation">
       <a href="index.html" class="logo">Solaris Bank</a>
-      <ul class="nav-links dashboard-links"><li><a class="active" href="dashboard.html">Overview</a></li><li><a href="savings.html">Savings</a></li><li><a href="transfer.html">Transfers</a></li></ul>
+      <ul class="nav-links dashboard-links"><li><a class="active" href="dashboard.html">Overview</a></li><li><a href="savings.html">Savings</a></li><li><a href="transfer.html">Transfers</a></li><li><a href="#accountSettings">Settings</a></li></ul>
       <div class="nav-actions">
         <button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button>
         <button id="signOutButton" class="btn btn-outline signout-btn" type="button">Sign out</button>
@@ -26,15 +26,14 @@
     <div id="dashboardContent" hidden>
       <div class="dashboard-top">
         <div><div class="eyebrow">YOUR SOLARIS ACCOUNT</div><h1 class="dashboard-title">Hello, <span id="userName">Customer</span></h1><p class="dashboard-subtitle">A clear view of your everyday banking.</p></div>
-        <div class="avatar" aria-hidden="true">S</div>
+        <div class="avatar" aria-hidden="true">$</div>
       </div>
 
       <div class="dashboard-overview">
-        <section class="dashboard-section balance-card" aria-label="Account balance summary">
-          <div class="balance-header"><div><span class="balance-kicker">CURRENT ACCOUNT</span><span class="muted">Available balance</span></div><button id="fundingButton" class="btn" type="button">Add money <span aria-hidden="true">↗</span></button></div>
-          <div class="balance-amount">$12,450.75</div>
-          <div class="balance-foot"><span>Solaris everyday account</span><span class="balance-status"><i></i> Account overview</span></div>
-          <p id="fundingStatus" class="ui-only-status" aria-live="polite">Funding and balance data are not connected to a banking service.</p>
+        <section class="dashboard-section balance-card" aria-label="Account overview">
+          <div class="balance-header"><div><span class="balance-kicker">ACCOUNT OVERVIEW</span><span class="muted">Account balance</span></div><a href="#accountSettings" class="btn">Account details <span aria-hidden="true">↗</span></a></div>
+          <div class="balance-amount" aria-label="Balance not available">—</div>
+          <div class="balance-foot"><span>Solaris everyday account</span><span class="balance-status">Account overview</span></div>
         </section>
 
         <section class="dashboard-section quick-row" aria-label="Quick actions"><h2>Quick actions</h2>
@@ -55,10 +54,25 @@
         </div>
       </section>
 
-      <section class="dashboard-section promo">
-        <strong>Plan ahead</strong>
-        <p class="muted">Create a savings goal and follow your progress.</p>
-        <a href="savings.html" class="btn">Explore savings</a>
+      <section id="accountSettings" class="dashboard-section account-details" aria-labelledby="accountDetailsHeading">
+        <div class="dashboard-section-heading"><div><div class="eyebrow">PERSONAL INFORMATION</div><h2 id="accountDetailsHeading">Account details</h2></div></div>
+        <p id="profileStatus" class="status-message" role="status">Loading account details…</p>
+        <form id="profileSetupForm" class="profile-setup" novalidate hidden>
+          <div class="form-group"><label for="setupFullName">Full name</label><input id="setupFullName" type="text" autocomplete="name" maxlength="100" required></div>
+          <div class="form-group"><label for="setupDateOfBirth">Date of birth</label><input id="setupDateOfBirth" type="date" autocomplete="bday" required></div>
+          <div class="form-group"><label for="setupHomeAddress">Home address</label><textarea id="setupHomeAddress" autocomplete="street-address" rows="3" maxlength="500" required></textarea></div>
+          <div class="form-group"><label for="setupTaxId">Tax ID</label><input id="setupTaxId" type="text" autocomplete="off" maxlength="64" required></div>
+          <div class="form-group"><label for="setupPhoneNumber">Phone number</label><input id="setupPhoneNumber" type="tel" autocomplete="tel" maxlength="32" required></div>
+          <p id="profileSetupStatus" class="status-message" role="status" aria-live="polite"></p>
+          <button id="profileSetupSubmit" class="btn" type="submit">Save account details</button>
+        </form>
+        <dl id="profileDetails" class="profile-details" hidden>
+          <div><dt>Full name</dt><dd id="profileFullName"></dd></div>
+          <div><dt>Date of birth</dt><dd id="profileDateOfBirth"></dd></div>
+          <div><dt>Home address</dt><dd id="profileHomeAddress"></dd></div>
+          <div><dt>Tax ID</dt><dd class="profile-tax-row"><span id="profileTaxId"></span><button id="revealTaxId" type="button" class="btn btn-outline reveal-tax-id" aria-pressed="false">Show</button></dd></div>
+          <div><dt>Phone number</dt><dd id="profilePhoneNumber"></dd></div>
+        </dl>
       </section>
     </div>
   </main>
@@ -69,12 +83,6 @@
     <a href="invest.html">⌁<br>Invest</a>
     <a href="transfer.html">↗<br>Transfers</a>
   </nav>
-
   <script type="module" src="js/dashboard.js"></script>
-  <script>
-    document.getElementById('fundingButton').addEventListener('click', () => {
-      document.getElementById('fundingStatus').textContent = 'Funding is not connected from this interface.';
-    });
-  </script>
 </body>
 </html>

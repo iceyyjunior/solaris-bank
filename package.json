@@ -1,0 +1,15 @@
+{
+  "name": "solaris-bank-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node --check api/index.mjs && node --check api/lib/auth.mjs && node --check api/lib/auth-route-policy.mjs && node --check api/lib/email.mjs && node --check api/lib/profile-api.mjs && node --check api/lib/profile-crypto.mjs && node --check js/auth.js && node --test"
+  },
+  "dependencies": {
+    "better-auth": "1.7.32",
+    "pg": "8.23.1"
+  }
+}

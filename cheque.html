@@ -8,15 +8,15 @@
 </head>
 <body>
   <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
-  <main><section class="section"><div class="section-heading"><h1>Cheque deposit</h1><p>Review the details for a cheque deposit.</p></div>
-    <form class="form-card" data-ui-only-form data-message="This cheque interface is not connected to a banking service. No file or deposit was submitted.">
+  <main><section class="section"><div class="section-heading"><h1>Cheque deposit</h1><p>Enter cheque details for review.</p></div>
+    <form class="form-card" data-ui-only-form data-message="Review your cheque details above.">
       <div class="form-group"><label for="amount">Cheque amount (USD)</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
-      <div class="form-group"><label for="chequeImage">Cheque image</label><input id="chequeImage" type="file" accept="image/*" required><p class="form-help">The selected file stays in your browser and is not uploaded.</p></div>
+      <div class="form-group"><label for="chequeImage">Cheque image</label><input id="chequeImage" type="file" accept="image/*" required></div>
       <div class="form-group"><label for="clearanceDate">Expected clearance date (optional)</label><input id="clearanceDate" type="date"></div>
-      <button type="submit" class="btn">Review deposit</button><p class="ui-only-status" data-ui-only-status aria-live="polite">Interface only. No file or deposit is submitted.</p>
+      <button type="submit" class="btn">Review deposit</button><p class="ui-only-status" data-ui-only-status aria-live="polite"></p>
     </form>
   </section></main>
-  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">This cheque interface does not upload files or submit deposits.</p></div></footer>
+  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a></div></footer>
   <script src="js/ui-only.js"></script>
 </body>
 </html>
