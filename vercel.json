@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/neon-auth/:path*",
+      "destination": "https://ep-falling-hill-bgl4y8md.neonauth.c-9.eu-central-1.aws.neon.tech/solaris_bank/auth/:path*"
+    }
+  ]
+}

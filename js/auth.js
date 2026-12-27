@@ -1,7 +1,8 @@
 import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.4/auth';
 
-// The Neon Auth URL is a public client endpoint, not a secret. Keep private
-// database credentials and API keys out of all browser files.
+// Keep auth requests first-party so Safari and embedded browsers can retain
+// the session cookie. Vercel proxies this path to the Neon Auth endpoint.
+// The Neon Auth endpoint is public client configuration, not a secret.
 export const authClient = createAuthClient(
-  'https://ep-falling-hill-bgl4y8md.neonauth.c-9.eu-central-1.aws.neon.tech/solaris_bank/auth'
+  `${window.location.origin}/api/neon-auth`
 );
