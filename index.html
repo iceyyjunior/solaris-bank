@@ -9,30 +9,46 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/theme.js" defer></script>
 </head>
-<body>
+<body class="home-page">
   <header class="site-header"><nav class="site-nav" aria-label="Main navigation">
     <a href="index.html" class="logo">Solaris Bank</a>
     <ul class="nav-links"><li><a class="active" href="index.html">Home</a></li><li><a href="#services">Banking services</a></li><li><a href="dashboard.html">Account</a></li></ul>
-    <div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button><a href="login.html" class="btn btn-outline">Sign in</a><a href="signup.html" class="btn">Create account</a></div>
+    <div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="login.html" class="btn btn-outline">Sign in</a><a href="signup.html" class="btn">Create account</a></div>
   </nav></header>
-  <section class="hero"><div class="hero-inner">
-    <div class="eyebrow">A simpler way to bank</div>
-    <h1>A clearer view<br>of your money.</h1>
-    <p>Bring your everyday banking into focus with a straightforward account overview, savings tools, and payment interfaces.</p>
-    <div class="hero-actions"><a href="signup.html" class="btn">Open an account</a><a href="dashboard.html" class="btn btn-outline">View account</a></div>
-  </div></section>
-  <main><section class="section" id="services">
-    <div class="section-heading"><div class="eyebrow">Solaris banking</div><h2>Everyday banking, in one place</h2><p>Explore a set of clear, practical tools for your daily finances.</p></div>
-    <div class="cards">
-      <article class="card"><div class="card-icon" aria-hidden="true">↗</div><h3>Bank transfers</h3><p>Review recipient and payment details in a simple transfer interface.</p></article>
-      <article class="card"><div class="card-icon" aria-hidden="true">⇄</div><h3>Person-to-person</h3><p>Keep familiar contacts and payment details close at hand.</p></article>
-      <article class="card"><div class="card-icon" aria-hidden="true">▤</div><h3>Cheque deposits</h3><p>Review a cheque deposit interface and its required details.</p></article>
-      <article class="card"><div class="card-icon" aria-hidden="true">◉</div><h3>Savings goals</h3><p>Set a target and keep an eye on your progress.</p></article>
-      <article class="card"><div class="card-icon" aria-hidden="true">⌁</div><h3>Investment overview</h3><p>Browse a clear overview of potential investment categories.</p></article>
-      <article class="card"><div class="card-icon" aria-hidden="true">▣</div><h3>Account access</h3><p>Sign up with email and password, then verify your email with a one-time code.</p></article>
+  <section class="hero hero-home" aria-labelledby="homeHeading"><div class="hero-inner hero-layout">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> Everyday banking, made clearer</div>
+      <h1 id="homeHeading">A clearer view<br><span>of your money.</span></h1>
+      <p>Bring account access, savings goals, and everyday payment tools into one considered banking experience.</p>
+      <div class="hero-actions"><a href="signup.html" class="btn">Open an account <span class="btn-arrow" aria-hidden="true">↗</span></a><a href="#services" class="btn btn-outline">Explore services</a></div>
+      <div class="hero-note"><span class="hero-note-mark" aria-hidden="true">✓</span><div><strong>Verified access</strong><span>Email and password with one-time code verification</span></div></div>
     </div>
-  </section></main>
-  <section class="hero"><div class="hero-inner"><h2>Banking that feels clearer.</h2><p>Sign in to continue to your Solaris account.</p><div class="hero-actions"><a href="signup.html" class="btn">Create your account</a><a href="login.html" class="btn btn-outline">Sign in</a></div></div></section>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="visual-orbit visual-orbit-one"></div><div class="visual-orbit visual-orbit-two"></div>
+      <div class="visual-window">
+        <div class="visual-window-head"><span class="visual-brand-mark">S</span><div><strong>SOLARIS ACCOUNT</strong><span>EVERYDAY OVERVIEW</span></div><span class="visual-status"><i></i> IN FOCUS</span></div>
+        <div class="visual-content"><p>YOUR FINANCIAL HOME</p><h2>Everyday,<br>in focus.</h2><span>Account access, goals, and useful tools — thoughtfully together.</span></div>
+        <div class="visual-chart"><div class="chart-label"><span>YOUR MONEY, ORGANIZED</span><span>01 — 03</span></div><div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="visual-links"><span>Account overview</span><span>Savings goals</span><span>Everyday tools</span></div>
+      </div>
+      <div class="visual-float"><span class="visual-float-icon" aria-hidden="true">✓</span><span><strong>One clear experience</strong><small>Built around your everyday</small></span></div>
+    </div>
+  </div></section>
+  <main class="home-main">
+    <section class="trust-strip" aria-label="Solaris account highlights"><div><span class="trust-index">01</span><span><strong>Simple access</strong><small>Email and password sign-in</small></span></div><div><span class="trust-index">02</span><span><strong>Email verification</strong><small>One-time code confirmation</small></span></div><div><span class="trust-index">03</span><span><strong>Everyday tools</strong><small>One place to explore your finances</small></span></div></section>
+    <section class="section services-section" id="services">
+      <div class="section-heading services-heading"><div><div class="eyebrow">Explore Solaris</div><h2>Useful tools for everyday life.</h2></div><p>Move through the things you do often, with a clearer and more considered experience.</p></div>
+      <div class="cards features-grid">
+        <a href="transfer.html" class="card feature-card"><span class="feature-meta"><span>01</span><span>TRANSFERS</span></span><h3>Move money with clarity</h3><p>Enter recipient and payment details in a straightforward transfer interface.</p><span class="feature-link">Explore transfers <span aria-hidden="true">↗</span></span></a>
+        <a href="p2p.html" class="card feature-card"><span class="feature-meta"><span>02</span><span>PAYMENTS</span></span><h3>Pay people simply</h3><p>Keep recipient and payment details together for an easy review.</p><span class="feature-link">Explore payments <span aria-hidden="true">↗</span></span></a>
+        <a href="savings.html" class="card feature-card"><span class="feature-meta"><span>03</span><span>SAVINGS</span></span><h3>Give goals a place</h3><p>Set a savings target and keep your plans in view.</p><span class="feature-link">Explore savings <span aria-hidden="true">↗</span></span></a>
+        <a href="cheque.html" class="card feature-card"><span class="feature-meta"><span>04</span><span>CHEQUES</span></span><h3>Review cheque details</h3><p>Prepare the information in a clear, easy-to-follow layout.</p><span class="feature-link">Explore cheques <span aria-hidden="true">↗</span></span></a>
+        <a href="invest.html" class="card feature-card"><span class="feature-meta"><span>05</span><span>INVESTMENTS</span></span><h3>See the bigger picture</h3><p>Browse investment categories in one considered overview.</p><span class="feature-link">View investments <span aria-hidden="true">↗</span></span></a>
+        <a href="signup.html" class="card feature-card"><span class="feature-meta"><span>06</span><span>ACCOUNT ACCESS</span></span><h3>Start with confidence</h3><p>Create an account with email, password, and one-time-code verification.</p><span class="feature-link">Create an account <span aria-hidden="true">↗</span></span></a>
+      </div>
+    </section>
+    <section class="closing-cta"><div><div class="eyebrow">A more considered everyday</div><h2>Make space for a clearer view.</h2><p>Sign in to continue to your Solaris account, or create an account to get started.</p></div><div class="hero-actions"><a href="signup.html" class="btn">Create your account</a><a href="login.html" class="btn btn-outline">Sign in</a></div></section>
+  </main>
   <footer class="site-footer"><div class="footer-inner">
     <a class="logo" href="index.html">Solaris Bank</a>
     <ul class="footer-links" aria-label="Banking services"><li><a href="dashboard.html">Account</a></li><li><a href="transfer.html">Transfers</a></li><li><a href="p2p.html">Payments</a></li><li><a href="savings.html">Savings</a></li><li><a href="cheque.html">Cheques</a></li><li><a href="invest.html">Investments</a></li></ul>

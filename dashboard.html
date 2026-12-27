@@ -13,8 +13,9 @@
   <header class="site-header">
     <nav class="site-nav" aria-label="Account navigation">
       <a href="index.html" class="logo">Solaris Bank</a>
+      <ul class="nav-links dashboard-links"><li><a class="active" href="dashboard.html">Overview</a></li><li><a href="savings.html">Savings</a></li><li><a href="transfer.html">Transfers</a></li></ul>
       <div class="nav-actions">
-        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button>
         <button id="signOutButton" class="btn btn-outline signout-btn" type="button">Sign out</button>
       </div>
     </nav>
@@ -24,27 +25,27 @@
     <p id="authGateMessage" class="status-message" role="status">Checking your sign-in…</p>
     <div id="dashboardContent" hidden>
       <div class="dashboard-top">
-        <div class="greeting">
-          <div class="avatar" aria-hidden="true">S</div>
-          <div><div class="greeting-name">Hello, <span id="userName">Customer</span></div><div class="muted">Your Solaris account</div></div>
-        </div>
+        <div><div class="eyebrow">YOUR SOLARIS ACCOUNT</div><h1 class="dashboard-title">Hello, <span id="userName">Customer</span></h1><p class="dashboard-subtitle">A clear view of your everyday banking.</p></div>
+        <div class="avatar" aria-hidden="true">S</div>
       </div>
 
-      <section class="dashboard-section balance-card" aria-label="Account balance summary">
-        <div class="balance-header"><span class="muted">Available balance</span><button id="fundingButton" class="btn" type="button">Add money</button></div>
-        <div class="balance-amount">$12,450.75</div>
-        <div class="muted">Current account</div>
-        <p id="fundingStatus" class="ui-only-status" aria-live="polite">Funding and balance data are not connected to a banking service.</p>
-      </section>
+      <div class="dashboard-overview">
+        <section class="dashboard-section balance-card" aria-label="Account balance summary">
+          <div class="balance-header"><div><span class="balance-kicker">CURRENT ACCOUNT</span><span class="muted">Available balance</span></div><button id="fundingButton" class="btn" type="button">Add money <span aria-hidden="true">↗</span></button></div>
+          <div class="balance-amount">$12,450.75</div>
+          <div class="balance-foot"><span>Solaris everyday account</span><span class="balance-status"><i></i> Account overview</span></div>
+          <p id="fundingStatus" class="ui-only-status" aria-live="polite">Funding and balance data are not connected to a banking service.</p>
+        </section>
 
-      <section class="dashboard-section quick-row" aria-label="Quick actions">
-        <a href="p2p.html" class="quick-item"><span class="quick-icon" aria-hidden="true">⇄</span>Person-to-person</a>
-        <a href="transfer.html" class="quick-item"><span class="quick-icon" aria-hidden="true">↗</span>Transfer</a>
-        <a href="savings.html" class="quick-item"><span class="quick-icon" aria-hidden="true">◉</span>Savings</a>
-      </section>
+        <section class="dashboard-section quick-row" aria-label="Quick actions"><h2>Quick actions</h2>
+          <a href="p2p.html" class="quick-item"><span class="quick-icon" aria-hidden="true">⇄</span><span>Person-to-person</span></a>
+          <a href="transfer.html" class="quick-item"><span class="quick-icon" aria-hidden="true">↗</span><span>Transfer</span></a>
+          <a href="savings.html" class="quick-item"><span class="quick-icon" aria-hidden="true">◉</span><span>Savings</span></a>
+        </section>
+      </div>
 
-      <section class="dashboard-section" aria-labelledby="servicesTitle">
-        <h2 id="servicesTitle">Services</h2>
+      <section class="dashboard-section dashboard-services" aria-labelledby="servicesTitle">
+        <div class="dashboard-section-heading"><div><div class="eyebrow">EXPLORE YOUR TOOLS</div><h2 id="servicesTitle">Services</h2></div><a href="invest.html">View investments <span aria-hidden="true">↗</span></a></div>
         <div class="services-grid">
           <a href="transfer.html" class="service-item"><span class="service-icon" aria-hidden="true">↗</span>Transfer</a>
           <a href="cheque.html" class="service-item"><span class="service-icon" aria-hidden="true">▤</span>Cheque</a>

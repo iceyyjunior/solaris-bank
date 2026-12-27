@@ -10,8 +10,16 @@
   <script src="js/theme.js" defer></script>
 </head>
 <body>
-  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button><a href="login.html" class="btn btn-outline">Sign in</a></div></nav></header>
-  <main class="auth-shell"><section class="auth-card" aria-labelledby="signupHeading">
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="login.html" class="btn btn-outline">Sign in</a></div></nav></header>
+  <main class="auth-shell">
+    <aside class="auth-aside" aria-labelledby="authAsideHeading">
+      <div class="eyebrow">SOLARIS BANK · GET STARTED</div>
+      <h2 id="authAsideHeading">A better view<br>starts here.</h2>
+      <p>Create your account with a few details. We’ll verify your email with a one-time code.</p>
+      <div class="auth-aside-points"><div><span>01</span><strong>Your name and email</strong></div><div><span>02</span><strong>A password you choose</strong></div><div><span>03</span><strong>A one-time email code</strong></div></div>
+      <div class="auth-aside-art" aria-hidden="true"><span class="auth-art-ring"></span><span class="auth-art-core">S</span><span class="auth-art-orbit"></span></div>
+    </aside>
+    <section class="auth-card" aria-labelledby="signupHeading">
     <h1 id="signupHeading">Create your account</h1><p class="auth-intro">Start with your name, email, and a password.</p>
     <form id="signupForm" novalidate>
       <div class="form-group"><label for="fullName">Full name</label><input id="fullName" name="name" type="text" autocomplete="name" required maxlength="100" placeholder="Your name"></div>
@@ -26,7 +34,8 @@
     </section>
     <section id="verifiedPanel" class="hidden" aria-live="polite"><h2>Email verified</h2><p class="auth-intro">Your email is verified. Sign in with your email and password to continue.</p><a class="btn" href="login.html" style="width:100%">Go to sign in</a></section>
     <p class="auth-foot">Already have an account? <a href="login.html">Sign in</a></p>
-  </section></main>
+    </section>
+  </main>
   <script type="module">
     import { authClient } from './js/auth.js';
     const signupForm = document.getElementById('signupForm');

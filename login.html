@@ -10,8 +10,16 @@
   <script src="js/theme.js" defer></script>
 </head>
 <body>
-  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button><a href="signup.html" class="btn">Create account</a></div></nav></header>
-  <main class="auth-shell"><section class="auth-card" aria-labelledby="loginHeading">
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="signup.html" class="btn">Create account</a></div></nav></header>
+  <main class="auth-shell">
+    <aside class="auth-aside" aria-labelledby="authAsideHeading">
+      <div class="eyebrow">SOLARIS BANK · ACCOUNT ACCESS</div>
+      <h2 id="authAsideHeading">Everyday banking,<br>with more clarity.</h2>
+      <p>Sign in to keep your account overview and everyday tools close at hand.</p>
+      <div class="auth-aside-points"><div><span>01</span><strong>A clear account overview</strong></div><div><span>02</span><strong>Email verified with a one-time code</strong></div></div>
+      <div class="auth-aside-art" aria-hidden="true"><span class="auth-art-ring"></span><span class="auth-art-core">S</span><span class="auth-art-orbit"></span></div>
+    </aside>
+    <section class="auth-card" aria-labelledby="loginHeading">
     <h1 id="loginHeading">Welcome back</h1><p class="auth-intro">Sign in with your verified email and password.</p>
     <form id="loginForm" novalidate>
       <div class="form-group"><label for="loginEmail">Email address</label><input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
@@ -24,7 +32,8 @@
       </form>
     </section>
     <p class="auth-foot">New to Solaris? <a href="signup.html">Create an account</a></p>
-  </section></main>
+    </section>
+  </main>
   <script type="module">
     import { authClient } from './js/auth.js';
     const loginForm = document.getElementById('loginForm');
@@ -45,7 +54,25 @@
       try {
         const loginResult = await authClient.signIn.email({ email: currentEmail(), password: document.getElementById('loginPassword').value, rememberMe: true });
         if (loginResult.error) throw loginResult.error;
-        if (!loginResult.data?.session || !loginResult.data?.user) throw new Error('Sign-in did not return an active session. Please try again.');
+        let sessionData = loginResult.data ?? loginResult;
+        if (!sessionData?.session || !sessionData?.user) {
+          const sessionResult = await authClient.getSession();
+          if (sessionResult.error) throw sessionResult.error;
+          sessionData = sessionResult.data ?? sessionResult;
+        }
+        if (!sessionData?.session || !sessionData?.user) {
+          const user = loginResult.data?.user ?? loginResult.user;
+          if (user?.emailVerified === false) {
+            const sendResult = await authClient.emailOtp.sendVerificationOtp({ email: currentEmail(), type: 'email-verification' });
+            if (sendResult.error) throw sendResult.error;
+            document.getElementById('verificationEmail').textContent = currentEmail();
+            loginForm.classList.add('hidden');
+            verifyPanel.classList.remove('hidden');
+            showStatus(verifyStatus, 'Your email needs verification. A new code has been sent; enter it below.', 'success');
+            return;
+          }
+          throw new Error('Neon accepted the sign-in request but did not establish an active session. If this email is not verified, choose “I need to verify my email” to request a code. Otherwise, check that your browser allows cookies for this site and try again.');
+        }
         window.location.replace('dashboard.html');
       } catch (error) {
         showStatus(status, getErrorMessage(error), 'error');
