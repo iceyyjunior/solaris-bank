@@ -1,32 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#000000">
   <title>Investments | Solaris Bank</title>
-  <link rel="stylesheet" href="css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('solaris-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <link rel="stylesheet" href="css/style.css"><script src="js/theme.js" defer></script>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="index.html" class="logo">Solaris Bank</a>
-      <div class="nav-actions">
-        <a href="dashboard.html" class="btn btn-outline">Dashboard</a>
-      </div>
-    </nav>
-  </header>
-
-  <div class="section">
-    <h1 style="text-align:center;">Investment Options</h1>
-    <p style="text-align:center; color:#a0a0a0; margin-bottom:2rem;">Explore products available to verified accounts</p>
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
+  <main><section class="section"><div class="section-heading"><h1>Investment overview</h1><p>Browse example categories in the investment interface.</p></div>
     <div class="cards">
-      <div class="card"><h3>Fixed Deposit</h3><p>Lock funds for a fixed term with competitive rates.</p><p style="color:#fff; margin-top:0.5rem;">From 4.5% p.a.</p></div>
-      <div class="card"><h3>Flexible Savings Fund</h3><p>Earn returns with easy access to your money.</p><p style="color:#fff; margin-top:0.5rem;">Variable yield</p></div>
-      <div class="card"><h3>Crypto Allocation</h3><p>Diversify with Bitcoin and other digital assets.</p><p style="color:#fff; margin-top:0.5rem;">Market linked</p></div>
+      <article class="card"><div class="eyebrow">Fixed term</div><h2>Fixed deposit</h2><p>Review a fixed-term savings product category.</p></article>
+      <article class="card"><div class="eyebrow">Flexible</div><h2>Flexible savings fund</h2><p>Review an example investment category with flexible access.</p></article>
+      <article class="card"><div class="eyebrow">Market-linked</div><h2>Digital assets</h2><p>Review an example category linked to market prices.</p></article>
     </div>
-    <div style="text-align:center; margin-top:2rem;">
-      <a href="kyc.html" class="btn">Complete KYC to Invest</a>
-    </div>
-  </div>
+  </section></main>
+  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">Investment information is not connected to trading or investment services.</p></div></footer>
 </body>
 </html>

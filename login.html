@@ -3,175 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login | Solaris Bank</title>
+  <meta name="theme-color" content="#000000">
+  <title>Sign in | Solaris Bank</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('solaris-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    .auth-container { max-width: 420px; margin: 4rem auto; padding: 2rem; background: rgba(255,255,255,0.06); border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(12px); }
-    .auth-container h1 { text-align: center; margin-bottom: 1.5rem; }
-    .form-group { margin-bottom: 1.25rem; }
-    .form-group label { display: block; margin-bottom: 0.4rem; color: #a0a0a0; font-size: 0.9rem; }
-    .form-group input { width: 100%; padding: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-size: 1rem; }
-    .otp-section { display: none; margin-top: 1.5rem; }
-    .note { font-size: 0.85rem; color: #a0a0a0; text-align: center; margin-top: 1rem; }
-    .btn { transition: transform 0.1s; }
-    .btn:active { transform: scale(0.96); }
-
-    /* Success animation overlay */
-    .success-overlay {
-      position: fixed;
-      inset: 0;
-      background: #000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      flex-direction: column;
-    }
-    .success-overlay.active { display: flex; }
-    .ring {
-      width: 80px;
-      height: 80px;
-      border: 3px solid rgba(255,255,255,0.2);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    .ring.expand {
-      animation: expandRing 0.6s ease-out forwards;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes expandRing {
-      to { transform: scale(1.8); opacity: 0; }
-    }
-    .check {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.1);
-      border: 2px solid #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform: scale(0);
-      opacity: 0;
-    }
-    .check.show {
-      animation: checkPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
-    @keyframes checkPop {
-      to { transform: scale(1); opacity: 1; }
-    }
-    .check svg {
-      width: 36px;
-      height: 36px;
-      stroke: #fff;
-      stroke-width: 3;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .success-text {
-      margin-top: 1.5rem;
-      color: #fff;
-      font-size: 1.1rem;
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    .success-text.show {
-      animation: fadeUp 0.4s ease forwards 0.3s;
-    }
-    @keyframes fadeUp {
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+  <script src="js/theme.js" defer></script>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="index.html" class="logo">Solaris Bank</a>
-      <div class="nav-actions">
-        <a href="signup.html" class="btn">Open Account</a>
-      </div>
-    </nav>
-  </header>
-
-  <div class="auth-container">
-    <h1>Log In</h1>
-    <form id="loginForm">
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input type="email" id="email" required placeholder="you@example.com">
-      </div>
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" required placeholder="••••••••">
-      </div>
-      <button type="submit" class="btn" style="width:100%;">Continue</button>
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button><a href="signup.html" class="btn">Create account</a></div></nav></header>
+  <main class="auth-shell"><section class="auth-card" aria-labelledby="loginHeading">
+    <h1 id="loginHeading">Welcome back</h1><p class="auth-intro">Sign in with your verified email and password.</p>
+    <form id="loginForm" novalidate>
+      <div class="form-group"><label for="loginEmail">Email address</label><input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="form-group"><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required></div>
+      <p id="loginStatus" class="status-message" aria-live="polite"></p><button id="loginSubmit" class="btn" type="submit" style="width:100%">Sign in</button>
     </form>
-
-    <div class="otp-section" id="otpSection">
-      <p style="text-align:center; margin-bottom:1rem;">An OTP has been sent to your email.</p>
-      <div class="form-group">
-        <label for="otp">Enter 6-digit OTP</label>
-        <input type="text" id="otp" maxlength="6" placeholder="000000" style="text-align:center; letter-spacing:0.5em;">
-      </div>
-      <button class="btn" style="width:100%;" onclick="verifyOTP()">Verify & Log In</button>
-    </div>
-
-    <p class="note">This is a prototype. In the full version, OTP is sent via email and verified securely.</p>
-    <p class="note" style="margin-top:0.5rem;"><a href="signup.html" style="color:#a0a0a0;">Don't have an account? Sign up</a></p>
-  </div>
-
-  <!-- Success Animation Overlay -->
-  <div class="success-overlay" id="successOverlay">
-    <div class="ring" id="ring"></div>
-    <div class="check" id="check">
-      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-    </div>
-    <div class="success-text" id="successText">Welcome back</div>
-  </div>
-
-  <script>
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      document.getElementById('otpSection').style.display = 'block';
-      this.style.display = 'none';
-    });
-
-    function verifyOTP() {
-      const otp = document.getElementById('otp').value;
-      if (otp.length === 6) {
-        showSuccessAnimation();
-      } else {
-        alert('Please enter a 6-digit OTP');
+    <section id="verifyPanel" class="hidden" aria-labelledby="verifyHeading"><h2 id="verifyHeading">Verify your email</h2><p class="auth-intro">We sent a one-time verification code to <strong id="verificationEmail"></strong>.</p>
+      <form id="verifyForm" novalidate><div class="form-group"><label for="verificationCode">Email verification code</label><input id="verificationCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="6-digit code"></div>
+        <p id="verifyStatus" class="status-message" aria-live="polite"></p><button id="verifySubmit" class="btn" type="submit" style="width:100%">Verify email</button><button id="resendCode" class="btn btn-outline" type="button" style="width:100%; margin-top:.65rem">Send a new code</button>
+      </form>
+    </section>
+    <p class="auth-foot">New to Solaris? <a href="signup.html">Create an account</a></p>
+  </section></main>
+  <script type="module">
+    import { authClient } from './js/auth.js';
+    const loginForm = document.getElementById('loginForm');
+    const emailInput = document.getElementById('loginEmail');
+    const status = document.getElementById('loginStatus');
+    const verifyStatus = document.getElementById('verifyStatus');
+    const verifyPanel = document.getElementById('verifyPanel');
+    const loginButton = document.getElementById('loginSubmit');
+    const verifyButton = document.getElementById('verifySubmit');
+    function showStatus(element, message, state = '') { element.textContent = message; element.dataset.state = state; }
+    function getErrorMessage(error) { return error instanceof Error ? error.message : 'Something went wrong. Please try again.'; }
+    function currentEmail() { return emailInput.value.trim().toLowerCase(); }
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!loginForm.reportValidity()) return;
+      loginButton.disabled = true;
+      showStatus(status, 'Signing in…');
+      try {
+        const loginResult = await authClient.signIn.email({ email: currentEmail(), password: document.getElementById('loginPassword').value, rememberMe: true });
+        if (loginResult.error) throw loginResult.error;
+        if (!loginResult.data?.session || !loginResult.data?.user) throw new Error('Sign-in did not return an active session. Please try again.');
+        window.location.replace('dashboard.html');
+      } catch (error) {
+        showStatus(status, getErrorMessage(error), 'error');
+        loginButton.disabled = false;
       }
-    }
-
-    function showSuccessAnimation() {
-      const overlay = document.getElementById('successOverlay');
-      const ring = document.getElementById('ring');
-      const check = document.getElementById('check');
-      const text = document.getElementById('successText');
-
-      overlay.classList.add('active');
-
-      // Expand the ring after a short spin
-      setTimeout(() => {
-        ring.classList.add('expand');
-        setTimeout(() => {
-          ring.style.display = 'none';
-          check.classList.add('show');
-          text.classList.add('show');
-          // Redirect after animation finishes
-          setTimeout(() => {
-            window.location.href = 'dashboard.html';
-          }, 900);
-        }, 400);
-      }, 700);
-    }
+    });
+    document.getElementById('resendCode').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      showStatus(verifyStatus, 'Sending a new code…');
+      try {
+        const resendResult = await authClient.emailOtp.sendVerificationOtp({ email: currentEmail(), type: 'email-verification' });
+        if (resendResult.error) throw resendResult.error;
+        showStatus(verifyStatus, 'A new code has been sent. Check your inbox.', 'success');
+      } catch (error) { showStatus(verifyStatus, getErrorMessage(error), 'error'); }
+      finally { button.disabled = false; }
+    });
+    document.getElementById('verifyForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!event.currentTarget.reportValidity()) return;
+      verifyButton.disabled = true;
+      showStatus(verifyStatus, 'Verifying your email…');
+      try {
+        const verifyResult = await authClient.emailOtp.verifyEmail({ email: currentEmail(), otp: document.getElementById('verificationCode').value.trim() });
+        if (verifyResult.error) throw verifyResult.error;
+        showStatus(verifyStatus, 'Email verified. Sign in with your email and password to continue.', 'success');
+        verifyPanel.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        document.getElementById('loginPassword').focus();
+      } catch (error) {
+        showStatus(verifyStatus, getErrorMessage(error), 'error');
+        verifyButton.disabled = false;
+      }
+    });
+    document.getElementById('loginEmail').addEventListener('change', () => {
+      if (!verifyPanel.classList.contains('hidden')) { verifyPanel.classList.add('hidden'); loginForm.classList.remove('hidden'); }
+    });
+    const verifyAction = document.createElement('button');
+    verifyAction.type = 'button';
+    verifyAction.className = 'btn btn-outline';
+    verifyAction.style.cssText = 'width:100%; margin-top:.65rem';
+    verifyAction.textContent = 'I need to verify my email';
+    verifyAction.addEventListener('click', async () => {
+      if (!emailInput.value.trim()) { showStatus(status, 'Enter your email address first.', 'error'); emailInput.focus(); return; }
+      verifyAction.disabled = true;
+      showStatus(status, 'Sending a verification code…');
+      try {
+        const sendResult = await authClient.emailOtp.sendVerificationOtp({ email: currentEmail(), type: 'email-verification' });
+        if (sendResult.error) throw sendResult.error;
+        document.getElementById('verificationEmail').textContent = currentEmail();
+        loginForm.classList.add('hidden');
+        verifyPanel.classList.remove('hidden');
+        showStatus(verifyStatus, 'A verification code has been sent. Check your inbox.');
+      } catch (error) { showStatus(status, getErrorMessage(error), 'error'); }
+      finally { verifyAction.disabled = false; }
+    });
+    loginForm.append(verifyAction);
   </script>
 </body>
 </html>

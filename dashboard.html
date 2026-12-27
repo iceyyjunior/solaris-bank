@@ -3,166 +3,76 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard | Solaris Bank</title>
+  <meta name="theme-color" content="#000000">
+  <title>Account | Solaris Bank</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('solaris-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body { padding-bottom: 90px; background: #0f0f0f; color: #ffffff; transition: background 0.25s ease, color 0.25s ease; }
-    body.light { background: #ffffff !important; color: #111111 !important; }
-
-    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.25rem; }
-    .greeting { display: flex; align-items: center; gap: 0.75rem; }
-    .avatar { width: 44px; height: 44px; border-radius: 50%; background: #2a2a2a; display: flex; align-items: center; justify-content: center; font-weight: 600; }
-    body.light .avatar { background: #ffd000; color: #111; }
-
-    .balance-card { background: #1a1a1a; border-radius: 22px; padding: 1.6rem; margin: 0 1.25rem 1.2rem; border: 1px solid #2a2a2a; }
-    body.light .balance-card { background: #ffffff; border: 1px solid #e5e5e5; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
-
-    .balance-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
-    .balance-amount { font-size: 2.1rem; font-weight: 700; margin: 0.5rem 0; }
-    .add-btn { background: #ffd000; color: #111; border: none; padding: 0.5rem 1.15rem; border-radius: 22px; font-size: 0.85rem; font-weight: 600; }
-    .add-btn:active { transform: scale(0.96); }
-
-    .recent-tx { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 1.25rem; font-size: 0.85rem; color: #888; }
-    body.light .recent-tx { color: #555; }
-
-    .quick-row { display: flex; justify-content: space-around; background: #1a1a1a; margin: 0 1.25rem 1.2rem; border-radius: 22px; padding: 1.5rem 0.5rem; border: 1px solid #2a2a2a; }
-    body.light .quick-row { background: #ffffff; border: 1px solid #e5e5e5; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
-    .quick-item { text-align: center; text-decoration: none; color: #fff; font-size: 0.8rem; }
-    body.light .quick-item { color: #111; }
-    .quick-icon { width: 58px; height: 58px; background: #ffd000; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.65rem; }
-    .quick-icon svg { width: 26px; height: 26px; stroke: #111; fill: none; stroke-width: 2; }
-
-    .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.3rem 0.5rem; background: #1a1a1a; margin: 0 1.25rem 1.5rem; border-radius: 22px; padding: 1.5rem 0.75rem; border: 1px solid #2a2a2a; }
-    body.light .services-grid { background: #ffffff; border: 1px solid #e5e5e5; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
-    .service-item { text-align: center; text-decoration: none; color: #fff; font-size: 0.75rem; }
-    body.light .service-item { color: #111; }
-    .service-icon { width: 44px; height: 44px; background: #ffd000; border-radius: 14px; margin: 0 auto 0.45rem; display: flex; align-items: center; justify-content: center; }
-    .service-icon svg { width: 22px; height: 22px; stroke: #111; fill: none; stroke-width: 1.8; }
-
-    .promo { background: #1a1a1a; margin: 0 1.25rem 1.5rem; border-radius: 22px; padding: 1.3rem; border: 1px solid #2a2a2a; }
-    body.light .promo { background: #ffffff; border: 1px solid #e5e5e5; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
-
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0f0f0f; border-top: 1px solid #2a2a2a; display: flex; justify-content: space-around; padding: 0.65rem 0; }
-    body.light .bottom-nav { background: #ffffff; border-top: 1px solid #e5e5e5; }
-    .bottom-nav a { text-align: center; text-decoration: none; color: #777; font-size: 0.7rem; }
-    body.light .bottom-nav a { color: #555; }
-    .bottom-nav a.active { color: #fff; }
-    body.light .bottom-nav a.active { color: #111; }
-    .bottom-nav svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; display: block; margin: 0 auto 0.2rem; }
-
-    .top-actions { display: flex; align-items: center; gap: 0.75rem; }
-    .notif-btn { background: none; border: none; cursor: pointer; padding: 0.25rem; }
-    .notif-btn svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; }
-    body.light .notif-btn svg { stroke: #111; }
-
-    .switch { position: relative; width: 46px; height: 26px; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #333; transition: 0.3s; border-radius: 26px; }
-    .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; transition: 0.3s; border-radius: 50%; }
-    input:checked + .slider { background: #ffd000; }
-    input:checked + .slider:before { transform: translateX(20px); background: #111; }
-
-    .muted { color: #888; }
-    body.light .muted { color: #555; }
-    .subtext { color: #888; }
-    body.light .subtext { color: #555; }
-  </style>
+  <script src="js/theme.js" defer></script>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="greeting">
-      <div class="avatar">S</div>
-      <div>
-        <div style="font-weight:600;">Hi, User</div>
-        <div class="subtext" style="font-size:0.8rem;">Solaris Bank</div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Account navigation">
+      <a href="index.html" class="logo">Solaris Bank</a>
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button id="signOutButton" class="btn btn-outline signout-btn" type="button">Sign out</button>
       </div>
-    </div>
-    <div class="top-actions">
-      <button class="notif-btn" aria-label="Notifications">
-        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-      </button>
-      <label class="switch">
-        <input type="checkbox" id="themeToggle">
-        <span class="slider"></span>
-      </label>
-    </div>
-  </div>
+    </nav>
+  </header>
 
-  <div class="balance-card">
-    <div class="balance-header">
-      <span style="font-size:0.9rem;" class="muted">Available</span>
-      <button class="add-btn">+ Add Money</button>
-    </div>
-    <div class="balance-amount">$12,450.75</div>
-    <div style="font-size:0.9rem;" class="muted">≈ 0.142 BTC</div>
-  </div>
-
-  <div class="recent-tx">
-    <span>✓ Transfer received — +$500.00</span>
-    <span>Transactions ›</span>
-  </div>
-
-  <div class="quick-row">
-    <a href="p2p.html" class="quick-item">
-      <div class="quick-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
-      P2P
-    </a>
-    <a href="transfer.html" class="quick-item">
-      <div class="quick-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg></div>
-      To Bank
-    </a>
-    <a href="savings.html" class="quick-item">
-      <div class="quick-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
-      Save
-    </a>
-  </div>
-
-  <div class="services-grid">
-    <a href="transfer.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg></div>Transfer</a>
-    <a href="cheque.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>Cheque</a>
-    <a href="invest.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>Invest</a>
-    <a href="kyc.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>KYC</a>
-    <a href="savings.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>Goals</a>
-    <a href="p2p.html" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Contacts</a>
-    <a href="#" class="service-item"><div class="service-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>More</a>
-  </div>
-
-  <div class="promo">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <div>
-        <div style="font-weight:600; margin-bottom:0.25rem;">Refer & Earn</div>
-        <div style="font-size:0.85rem;" class="muted">Invite friends and earn rewards</div>
+  <main class="dashboard-main">
+    <p id="authGateMessage" class="status-message" role="status">Checking your sign-in…</p>
+    <div id="dashboardContent" hidden>
+      <div class="dashboard-top">
+        <div class="greeting">
+          <div class="avatar" aria-hidden="true">S</div>
+          <div><div class="greeting-name">Hello, <span id="userName">Customer</span></div><div class="muted">Your Solaris account</div></div>
+        </div>
       </div>
-      <button class="add-btn" style="padding:0.5rem 1.25rem;">GO</button>
+
+      <section class="dashboard-section balance-card" aria-label="Account balance summary">
+        <div class="balance-header"><span class="muted">Available balance</span><button id="fundingButton" class="btn" type="button">Add money</button></div>
+        <div class="balance-amount">$12,450.75</div>
+        <div class="muted">Current account</div>
+        <p id="fundingStatus" class="ui-only-status" aria-live="polite">Funding and balance data are not connected to a banking service.</p>
+      </section>
+
+      <section class="dashboard-section quick-row" aria-label="Quick actions">
+        <a href="p2p.html" class="quick-item"><span class="quick-icon" aria-hidden="true">⇄</span>Person-to-person</a>
+        <a href="transfer.html" class="quick-item"><span class="quick-icon" aria-hidden="true">↗</span>Transfer</a>
+        <a href="savings.html" class="quick-item"><span class="quick-icon" aria-hidden="true">◉</span>Savings</a>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="servicesTitle">
+        <h2 id="servicesTitle">Services</h2>
+        <div class="services-grid">
+          <a href="transfer.html" class="service-item"><span class="service-icon" aria-hidden="true">↗</span>Transfer</a>
+          <a href="cheque.html" class="service-item"><span class="service-icon" aria-hidden="true">▤</span>Cheque</a>
+          <a href="p2p.html" class="service-item"><span class="service-icon" aria-hidden="true">⇄</span>Payments</a>
+          <a href="savings.html" class="service-item"><span class="service-icon" aria-hidden="true">◉</span>Savings goals</a>
+          <a href="invest.html" class="service-item"><span class="service-icon" aria-hidden="true">⌁</span>Investments</a>
+        </div>
+      </section>
+
+      <section class="dashboard-section promo">
+        <strong>Plan ahead</strong>
+        <p class="muted">Create a savings goal and follow your progress.</p>
+        <a href="savings.html" class="btn">Explore savings</a>
+      </section>
     </div>
-  </div>
+  </main>
 
-  <div class="bottom-nav">
-    <a href="dashboard.html" class="active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a>
-    <a href="savings.html"><svg viewBox="0 0 24 24"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>Savings</a>
-    <a href="invest.html"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg>Invest</a>
-    <a href="transfer.html"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Cards</a>
-    <a href="#"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Me</a>
-  </div>
+  <nav class="bottom-nav" aria-label="Account sections">
+    <a href="dashboard.html" class="active">⌂<br>Account</a>
+    <a href="savings.html">◉<br>Savings</a>
+    <a href="invest.html">⌁<br>Invest</a>
+    <a href="transfer.html">↗<br>Transfers</a>
+  </nav>
 
+  <script type="module" src="js/dashboard.js"></script>
   <script>
-    const toggle = document.getElementById('themeToggle');
-    const body = document.body;
-
-    if (localStorage.getItem('theme') === 'light') {
-      body.classList.add('light');
-      toggle.checked = true;
-    }
-
-    toggle.addEventListener('change', function() {
-      if (this.checked) {
-        body.classList.add('light');
-        localStorage.setItem('theme', 'light');
-      } else {
-        body.classList.remove('light');
-        localStorage.setItem('theme', 'dark');
-      }
+    document.getElementById('fundingButton').addEventListener('click', () => {
+      document.getElementById('fundingStatus').textContent = 'Funding is not connected from this interface.';
     });
   </script>
 </body>

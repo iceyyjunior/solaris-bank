@@ -1,38 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cheque Deposit | Solaris Bank</title>
-  <link rel="stylesheet" href="css/style.css">
-  <style>
-    .form-card { max-width: 500px; margin: 2rem auto; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 2rem; backdrop-filter: blur(12px); }
-    .form-group { margin-bottom: 1.25rem; }
-    .form-group label { display: block; margin-bottom: 0.4rem; color: #a0a0a0; font-size: 0.9rem; }
-    .form-group input { width: 100%; padding: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; }
-  </style>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#000000">
+  <title>Cheque deposit | Solaris Bank</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('solaris-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <link rel="stylesheet" href="css/style.css"><script src="js/theme.js" defer></script>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="index.html" class="logo">Solaris Bank</a>
-      <div class="nav-actions">
-        <a href="dashboard.html" class="btn btn-outline">Dashboard</a>
-      </div>
-    </nav>
-  </header>
-
-  <div class="section">
-    <h1 style="text-align:center;">Cheque Deposit</h1>
-    <p style="text-align:center; color:#a0a0a0; margin-bottom:1rem;">Upload a clear photo of your cheque</p>
-    <div class="form-card">
-      <form>
-        <div class="form-group"><label>Cheque Amount (USD)</label><input type="number" step="0.01" required></div>
-        <div class="form-group"><label>Upload Cheque Image</label><input type="file" accept="image/*" required></div>
-        <div class="form-group"><label>Expected Clearance (optional)</label><input type="date"></div>
-        <button type="button" class="btn" style="width:100%;" onclick="alert('Cheque deposit submitted (demo). Status will show as Pending.')">Submit Deposit</button>
-      </form>
-    </div>
-  </div>
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
+  <main><section class="section"><div class="section-heading"><h1>Cheque deposit</h1><p>Review the details for a cheque deposit.</p></div>
+    <form class="form-card" data-ui-only-form data-message="This cheque interface is not connected to a banking service. No file or deposit was submitted.">
+      <div class="form-group"><label for="amount">Cheque amount (USD)</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
+      <div class="form-group"><label for="chequeImage">Cheque image</label><input id="chequeImage" type="file" accept="image/*" required><p class="form-help">The selected file stays in your browser and is not uploaded.</p></div>
+      <div class="form-group"><label for="clearanceDate">Expected clearance date (optional)</label><input id="clearanceDate" type="date"></div>
+      <button type="submit" class="btn">Review deposit</button><p class="ui-only-status" data-ui-only-status aria-live="polite">Interface only. No file or deposit is submitted.</p>
+    </form>
+  </section></main>
+  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">This cheque interface does not upload files or submit deposits.</p></div></footer>
+  <script src="js/ui-only.js"></script>
 </body>
 </html>

@@ -3,102 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Solaris Bank | Digital Banking Prototype</title>
+  <meta name="theme-color" content="#000000">
+  <title>Solaris Bank | Everyday banking</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('solaris-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    body { background: #0a0c0f; }
-    .hero { background: linear-gradient(160deg, #0A2540 0%, #061a2e 60%, #0a0c0f 100%); padding: 7rem 1.5rem 5rem; }
-    .prototype-note { max-width: 760px; margin: 1.5rem auto 0; font-size: 0.85rem; color: #b0b0b0; }
-    .site-footer { padding: 2rem 1.5rem; }
-    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.25rem; }
-    .footer-brand { color: #fff; font-weight: 700; }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; }
-    .footer-links a { color: #b0b0b0; text-decoration: none; }
-    .footer-links a:hover { color: #fff; }
-    .footer-note { flex-basis: 100%; color: #888; font-size: 0.85rem; }
-    @media (max-width: 600px) { .footer-inner { justify-content: center; text-align: center; } .footer-links { justify-content: center; } }
-  </style>
+  <script src="js/theme.js" defer></script>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="index.html" class="logo">Solaris Bank</a>
-      <button class="burger" aria-label="Menu" id="burgerBtn">☰</button>
-      <ul id="navMenu">
-        <li><a href="index.html" class="active">Home</a></li>
-        <li><a href="#features">Banking Services</a></li>
-        <li><a href="dashboard.html">App Preview</a></li>
-      </ul>
-      <div class="nav-actions">
-        <a href="login.html" class="btn btn-outline">Sign In</a>
-        <a href="signup.html" class="btn">Create Demo Account</a>
-      </div>
-    </nav>
-  </header>
-
-  <section class="hero">
-    <div class="hero-inner" style="grid-template-columns:1fr;">
-      <div style="text-align:center;">
-        <h1>A clearer view<br>of your money.</h1>
-        <p>Explore a digital banking concept designed to bring everyday money tools together—from transfers and savings goals to a simple, easy-to-read account dashboard.</p>
-        <div class="hero-btns" style="justify-content:center;">
-          <a href="dashboard.html" class="btn">Explore the App Preview</a>
-          <a href="#features" class="btn btn-outline">Discover the Features</a>
-        </div>
-        <p class="prototype-note" role="note">This website is a prototype. Accounts, balances, transfers, identity checks, and other banking actions are simulated and do not move money or verify identity.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="features" style="text-align:center; background:#0a0c0f;">
-    <div class="section-label">DIGITAL BANKING SERVICES</div>
-    <h2>Everyday banking, all in one place</h2>
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation">
+    <a href="index.html" class="logo">Solaris Bank</a>
+    <ul class="nav-links"><li><a class="active" href="index.html">Home</a></li><li><a href="#services">Banking services</a></li><li><a href="dashboard.html">Account</a></li></ul>
+    <div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button><a href="login.html" class="btn btn-outline">Sign in</a><a href="signup.html" class="btn">Create account</a></div>
+  </nav></header>
+  <section class="hero"><div class="hero-inner">
+    <div class="eyebrow">A simpler way to bank</div>
+    <h1>A clearer view<br>of your money.</h1>
+    <p>Bring your everyday banking into focus with a straightforward account overview, savings tools, and payment interfaces.</p>
+    <div class="hero-actions"><a href="signup.html" class="btn">Open an account</a><a href="dashboard.html" class="btn btn-outline">View account</a></div>
+  </div></section>
+  <main><section class="section" id="services">
+    <div class="section-heading"><div class="eyebrow">Solaris banking</div><h2>Everyday banking, in one place</h2><p>Explore a set of clear, practical tools for your daily finances.</p></div>
     <div class="cards">
-      <div class="card"><div class="icon">🔄</div><h3>Bank Transfers</h3><p>Set up payments to other banks and keep track of each transfer.</p></div>
-      <div class="card"><div class="icon">👥</div><h3>Person-to-Person Payments</h3><p>Send money to other customers with convenient person-to-person payments.</p></div>
-      <div class="card"><div class="icon">📄</div><h3>Cheque Deposits</h3><p>Submit cheque deposits digitally and follow their status.</p></div>
-      <div class="card"><div class="icon">💰</div><h3>Savings Goals</h3><p>Set savings targets, organize your goals, and monitor your progress.</p></div>
-      <div class="card"><div class="icon">📈</div><h3>Investment Overview</h3><p>Explore an investment area for reviewing options and monitoring portfolio activity.</p></div>
-      <div class="card"><div class="icon">🔐</div><h3>Account Access</h3><p>Sign in and complete identity-check steps to access account features.</p></div>
+      <article class="card"><div class="card-icon" aria-hidden="true">↗</div><h3>Bank transfers</h3><p>Review recipient and payment details in a simple transfer interface.</p></article>
+      <article class="card"><div class="card-icon" aria-hidden="true">⇄</div><h3>Person-to-person</h3><p>Keep familiar contacts and payment details close at hand.</p></article>
+      <article class="card"><div class="card-icon" aria-hidden="true">▤</div><h3>Cheque deposits</h3><p>Review a cheque deposit interface and its required details.</p></article>
+      <article class="card"><div class="card-icon" aria-hidden="true">◉</div><h3>Savings goals</h3><p>Set a target and keep an eye on your progress.</p></article>
+      <article class="card"><div class="card-icon" aria-hidden="true">⌁</div><h3>Investment overview</h3><p>Browse a clear overview of potential investment categories.</p></article>
+      <article class="card"><div class="card-icon" aria-hidden="true">▣</div><h3>Account access</h3><p>Sign up with email and password, then verify your email with a one-time code.</p></article>
     </div>
-  </section>
-
-  <section class="invest-banner">
-    <h2>Take a look around</h2>
-    <p>Explore the Solaris Bank interface preview and see how the experience is organized.</p>
-    <a href="dashboard.html" class="btn" style="background:#000; color:#fff;">Explore the App Preview</a>
-  </section>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <a class="footer-brand" href="index.html">Solaris Bank</a>
-      <nav aria-label="Banking services">
-        <ul class="footer-links">
-          <li><a href="dashboard.html">Dashboard</a></li>
-          <li><a href="transfer.html">Transfers</a></li>
-          <li><a href="p2p.html">Payments</a></li>
-          <li><a href="savings.html">Savings</a></li>
-          <li><a href="cheque.html">Cheque Deposits</a></li>
-          <li><a href="invest.html">Investments</a></li>
-        </ul>
-      </nav>
-      <p class="footer-note">&copy; 2026 Solaris Bank. Demonstration prototype only. No banking services are provided and actions do not move money.</p>
-    </div>
-  </footer>
-
-  <script>
-    const burgerBtn = document.getElementById('burgerBtn');
-    const navMenu = document.getElementById('navMenu');
-    burgerBtn.addEventListener('click', () => {
-      navMenu.classList.toggle('open');
-      burgerBtn.textContent = navMenu.classList.contains('open') ? '✕' : '☰';
-    });
-    document.querySelectorAll('#navMenu a').forEach(a => {
-      a.addEventListener('click', () => {
-        navMenu.classList.remove('open');
-        burgerBtn.textContent = '☰';
-      });
-    });
-  </script>
+  </section></main>
+  <section class="hero"><div class="hero-inner"><h2>Banking that feels clearer.</h2><p>Sign in to continue to your Solaris account.</p><div class="hero-actions"><a href="signup.html" class="btn">Create your account</a><a href="login.html" class="btn btn-outline">Sign in</a></div></div></section>
+  <footer class="site-footer"><div class="footer-inner">
+    <a class="logo" href="index.html">Solaris Bank</a>
+    <ul class="footer-links" aria-label="Banking services"><li><a href="dashboard.html">Account</a></li><li><a href="transfer.html">Transfers</a></li><li><a href="p2p.html">Payments</a></li><li><a href="savings.html">Savings</a></li><li><a href="cheque.html">Cheques</a></li><li><a href="invest.html">Investments</a></li></ul>
+    <p class="footer-note">Transfer, payment, savings, and cheque interfaces are not connected to financial services and do not submit or move funds.</p>
+  </div></footer>
 </body>
 </html>
