@@ -52,6 +52,43 @@ test('signup saves the profile only after the distinct email and MFA verificatio
   assert.match(signup, /const result = await profileApi\.upsert\(pendingProfile\)/);
 });
 
+test('profile onboarding collects the required personal fields', () => {
+  const signup = readProjectFile('signup.html');
+  const dashboard = readProjectFile('dashboard.html');
+  for (const field of ['fullName', 'dateOfBirth', 'homeAddress', 'taxId', 'phoneNumber']) {
+    assert.match(signup, new RegExp(`id="${field}"`), field);
+  }
+  for (const field of ['full_name', 'date_of_birth', 'home_address', 'tax_id', 'phone_number']) {
+    assert.match(signup, new RegExp(`${field}`), field);
+  }
+  assert.match(dashboard, /id="profileDetails"/);
+  assert.match(dashboard, /id="profileTaxId"/);
+});
+
+test('UI-only financial pages use current review wording without outdated demo disclaimers', () => {
+  const pages = ['transfer.html', 'savings.html', 'invest.html', 'p2p.html', 'cheque.html']
+    .map(readProjectFile)
+    .join('\n');
+  assert.match(pages, /Review your transfer details above\./);
+  assert.match(pages, /data-ui-only-form/);
+  for (const phrase of [
+    'Review the details in this transfer interface.',
+    'Interface only. No transfer is submitted.',
+    'This transfer interface does not submit or move money.',
+    'Investment information is not connected to trading or investment services.',
+    'Savings-goal information stays in this interface and is not connected to an account.',
+    'Funding and balance data are not connected to a banking service.',
+  ]) assert.equal(pages.includes(phrase), false, phrase);
+});
+
+test('auth and account branding uses a dollar sign artwork mark', () => {
+  for (const file of ['login.html', 'signup.html', 'dashboard.html']) {
+    assert.match(readProjectFile(file), />\$/);
+  }
+  assert.doesNotMatch(readProjectFile('login.html'), /auth-art-core">S</);
+  assert.doesNotMatch(readProjectFile('signup.html'), /auth-art-core">S</);
+});
+
 test('browser auth and dashboard do not retain Neon SDK or direct Data API access', () => {
   const browser = `${readProjectFile('js/auth.js')}\n${readProjectFile('js/dashboard.js')}`;
   assert.doesNotMatch(browser, /@neon\/neon-js|createClient\(|\/rest\/v1|neonauth\./i);
