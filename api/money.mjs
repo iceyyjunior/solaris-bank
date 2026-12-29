@@ -50,6 +50,11 @@ async function ensureDb() {
   }
 }
 
+async function getAccountNumber(userId) {
+  const rows = await sql`SELECT public.ensure_bank_account(${userId}) AS account_number`;
+  return rows[0]?.account_number || null;
+}
+
 export default {
   async fetch(request) {
     if (request.method === 'OPTIONS') {
@@ -78,6 +83,7 @@ export default {
     try {
       if (request.method === 'GET' && action === 'balances') {
         await sql`SELECT public.ensure_user_ledger_accounts(${user.id}, 'USD')`;
+        const accountNumber = await getAccountNumber(user.id);
         const rows = await sql`
           SELECT account_type, currency, balance::text AS balance
           FROM public.ledger_accounts WHERE user_id = ${user.id} ORDER BY account_type`;
@@ -86,12 +92,13 @@ export default {
           balances[row.account_type] = Number(row.balance).toFixed(2);
           balances.currency = row.currency;
         }
-        return json(200, { user, balances });
+        return json(200, { user, balances, account_number: accountNumber });
       }
 
       if (request.method === 'GET' && action === 'profile') {
+        const accountNumber = await getAccountNumber(user.id);
         const rows = await sql`SELECT * FROM public.account_profiles WHERE user_id = ${user.id} LIMIT 1`;
-        return json(200, { profile: rows[0] || null });
+        return json(200, { profile: rows[0] || null, account_number: accountNumber });
       }
 
       if (request.method === 'GET' && action === 'history') {
@@ -150,7 +157,8 @@ export default {
             phone_number = EXCLUDED.phone_number,
             updated_at = now()
           RETURNING *`;
-        return json(200, { success: true, profile: rows[0] });
+        const accountNumber = await getAccountNumber(user.id);
+        return json(200, { success: true, profile: rows[0], account_number: accountNumber });
       }
 
       if (action === 'bank_transfer') {
@@ -183,11 +191,18 @@ export default {
 
       if (action === 'request_deposit') {
         if (!Number.isFinite(amount) || amount <= 0) return json(400, { error: 'Enter a valid amount' });
+        const accountNumber = await getAccountNumber(user.id);
+        const reference = String(body.reference || '').trim() || `ACC-${accountNumber}`;
+        const notes = String(body.notes || '').trim() || null;
         const rows = await sql`
           INSERT INTO public.deposits (user_id, amount, currency, status, reference, notes)
-          VALUES (${user.id}, ${amount}, ${currency}, 'pending_review', ${body.reference || null}, ${body.notes || null})
-          RETURNING id, status, amount::text AS amount, currency, created_at`;
-        return json(200, { success: true, deposit: rows[0] });
+          VALUES (${user.id}, ${amount}, ${currency}, 'pending_review', ${reference}, ${notes})
+          RETURNING id, status, amount::text AS amount, currency, reference, created_at`;
+        return json(200, {
+          success: true,
+          deposit: rows[0],
+          account_number: accountNumber,
+        });
       }
 
       if (action === 'request_withdrawal') {
