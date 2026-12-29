@@ -8,17 +8,24 @@
 </head>
 <body class="has-bottom-nav">
   <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="dashboard.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button></div></nav></header>
-  <main><section class="section"><div class="section-heading"><h1>Bank transfer</h1><p>Funds are reserved from your available balance when you submit. Settlement is completed after review.</p></div>
-    <form class="form-card" id="transferForm" novalidate>
-      <div class="form-group"><label for="recipient">Recipient name</label><input id="recipient" type="text" autocomplete="name" required></div>
-      <div class="form-group"><label for="accountNumber">Account number</label><input id="accountNumber" type="text" inputmode="numeric" required></div>
-      <div class="form-group"><label for="bankName">Bank</label><input id="bankName" type="text" required></div>
-      <div class="form-group"><label for="amount">Amount (USD)</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
-      <div class="form-group"><label for="narration">Note (optional)</label><input id="narration" type="text" maxlength="140"></div>
-      <button type="submit" class="btn" id="transferSubmit">Submit transfer</button>
-      <p id="transferStatus" class="status-message" aria-live="polite"></p>
-    </form>
-  </section></main>
+  <main>
+    <section class="section page-shell">
+      <div class="page-hero-card">
+        <div class="eyebrow">OUTGOING</div>
+        <h1>Bank transfer</h1>
+        <p>Funds are reserved from your available balance on submit. Settlement completes after review.</p>
+      </div>
+      <form class="form-card" id="transferForm" novalidate>
+        <div class="form-group"><label for="recipient">Recipient name</label><input id="recipient" type="text" autocomplete="name" required></div>
+        <div class="form-group"><label for="accountNumber">Account number</label><input id="accountNumber" type="text" inputmode="numeric" required></div>
+        <div class="form-group"><label for="bankName">Bank</label><input id="bankName" type="text" required></div>
+        <div class="form-group"><label for="amount">Amount (USD)</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="form-group"><label for="narration">Note (optional)</label><input id="narration" type="text" maxlength="140"></div>
+        <button type="submit" class="btn" id="transferSubmit">Submit transfer</button>
+        <p id="transferStatus" class="status-message" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
   <nav class="bottom-nav" aria-label="Primary">
     <a href="dashboard.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Account</a>
     <a href="savings.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2"/></svg></span>Savings</a>

@@ -8,16 +8,23 @@
 </head>
 <body class="has-bottom-nav">
   <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="dashboard.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button></div></nav></header>
-  <main><section class="section"><div class="section-heading"><h1>Savings goals</h1><p>Set a personal target linked to your Solaris account.</p></div>
-    <form class="form-card" id="savingsForm" novalidate>
-      <div class="form-group"><label for="goalName">Goal name</label><input id="goalName" type="text" required placeholder="e.g. Emergency fund" maxlength="120"></div>
-      <div class="form-group"><label for="targetAmount">Target amount (USD)</label><input id="targetAmount" type="number" min="0.01" step="0.01" required></div>
-      <div class="form-group"><label for="targetDate">Target date</label><input id="targetDate" type="date"></div>
-      <button type="submit" class="btn" id="savingsSubmit">Save goal</button>
-      <p id="savingsStatus" class="status-message" aria-live="polite"></p>
-    </form>
-    <div id="goalsList" class="cards" style="max-width:560px;margin:1rem auto"></div>
-  </section></main>
+  <main>
+    <section class="section page-shell">
+      <div class="page-hero-card">
+        <div class="eyebrow">GOALS</div>
+        <h1>Savings goals</h1>
+        <p>Set a personal target linked to your Solaris account and track progress over time.</p>
+      </div>
+      <form class="form-card" id="savingsForm" novalidate>
+        <div class="form-group"><label for="goalName">Goal name</label><input id="goalName" type="text" required placeholder="e.g. Emergency fund" maxlength="120"></div>
+        <div class="form-group"><label for="targetAmount">Target amount (USD)</label><input id="targetAmount" type="number" min="0.01" step="0.01" required></div>
+        <div class="form-group"><label for="targetDate">Target date</label><input id="targetDate" type="date"></div>
+        <button type="submit" class="btn" id="savingsSubmit">Save goal</button>
+        <p id="savingsStatus" class="status-message" aria-live="polite"></p>
+      </form>
+      <div id="goalsList" class="cards" style="margin-top:1rem"></div>
+    </section>
+  </main>
   <nav class="bottom-nav" aria-label="Primary">
     <a href="dashboard.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Account</a>
     <a href="savings.html" class="active"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2"/></svg></span>Savings</a>
@@ -40,7 +47,7 @@
         const pct = Math.min(100, Math.round((Number(g.current_amount) / Number(g.target_amount)) * 100)) || 0;
         return `<article class="card"><h2>${g.goal_name}</h2><p>${formatUsd(g.current_amount)} of ${formatUsd(g.target_amount)}</p>
           <div aria-label="${pct} percent complete" style="height:9px;margin-top:.75rem;border-radius:9px;background:var(--surface-raised);overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--accent);border-radius:9px"></div></div></article>`;
-      }).join('') || '<p class="muted">No goals yet.</p>';
+      }).join('') || '<div class="empty-state">No goals yet. Create your first target above.</div>';
     }
     try { await loadGoals(); } catch (error) { status.textContent = error.message; status.dataset.state = 'error'; }
     form.addEventListener('submit', async (event) => {
