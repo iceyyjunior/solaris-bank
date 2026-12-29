@@ -17,10 +17,10 @@
       <h2 id="authAsideHeading">A better view<br>starts here.</h2>
       <p>Create your account with a few details. We’ll verify your email with a one-time code.</p>
       <div class="auth-aside-points"><div><span>01</span><strong>Your name and email</strong></div><div><span>02</span><strong>A password you choose</strong></div><div><span>03</span><strong>A one-time email code</strong></div></div>
-      <div class="auth-aside-art" aria-hidden="true"><span class="auth-art-ring"></span><span class="auth-art-core">S</span><span class="auth-art-orbit"></span></div>
+      <div class="auth-aside-art" aria-hidden="true"><span class="auth-art-ring"></span><span class="auth-art-core">$</span><span class="auth-art-orbit"></span></div>
     </aside>
     <section class="auth-card" aria-labelledby="signupHeading">
-    <h1 id="signupHeading">Create your account</h1><p class="auth-intro">Start with your name, email, and a password.</p>
+    <h1 id="signupHeading">Create your account</h1><p class="auth-intro">Start with your name, email, and a password. You can complete profile details after sign-in.</p>
     <form id="signupForm" novalidate>
       <div class="form-group"><label for="fullName">Full name</label><input id="fullName" name="name" type="text" autocomplete="name" required maxlength="100" placeholder="Your name"></div>
       <div class="form-group"><label for="signupEmail">Email address</label><input id="signupEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
@@ -32,7 +32,7 @@
         <p id="verifyStatus" class="status-message" aria-live="polite"></p><button id="verifySubmit" class="btn" type="submit" style="width:100%">Verify email</button><button id="resendCode" class="btn btn-outline" type="button" style="width:100%; margin-top:.65rem">Send a new code</button>
       </form>
     </section>
-    <section id="verifiedPanel" class="hidden" aria-live="polite"><h2>Email verified</h2><p class="auth-intro">Your email is verified. Sign in with your email and password to continue.</p><a class="btn" href="login.html" style="width:100%">Go to sign in</a></section>
+    <section id="verifiedPanel" class="hidden" aria-live="polite"><h2>Email verified</h2><p class="auth-intro">Your email is verified. Complete your profile, then use the account tools.</p><a class="btn" href="profile.html" style="width:100%">Complete profile</a></section>
     <p class="auth-foot">Already have an account? <a href="login.html">Sign in</a></p>
     </section>
   </main>
@@ -87,7 +87,7 @@
         sessionStorage.removeItem('solaris-pending-email');
         const sessionResult = result.data?.session ? result : await authClient.getSession();
         if (sessionResult.error) throw sessionResult.error;
-        if (sessionResult.data?.session && sessionResult.data?.user) { window.location.replace('dashboard.html'); return; }
+        if (sessionResult.data?.session && sessionResult.data?.user) { window.location.replace('profile.html'); return; }
         verifyPanel.classList.add('hidden');
         verifiedPanel.classList.remove('hidden');
       } catch (error) {

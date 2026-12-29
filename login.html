@@ -15,20 +15,20 @@
     <aside class="auth-aside" aria-labelledby="authAsideHeading">
       <div class="eyebrow">SOLARIS BANK · ACCOUNT ACCESS</div>
       <h2 id="authAsideHeading">Everyday banking,<br>with more clarity.</h2>
-      <p>Sign in to keep your account overview and everyday tools close at hand.</p>
-      <div class="auth-aside-points"><div><span>01</span><strong>A clear account overview</strong></div><div><span>02</span><strong>Email verified with a one-time code</strong></div></div>
-      <div class="auth-aside-art" aria-hidden="true"><span class="auth-art-ring"></span><span class="auth-art-core">S</span><span class="auth-art-orbit"></span></div>
+      <p>Sign in with your password, then confirm a one-time code from your email.</p>
+      <div class="auth-aside-points"><div><span>01</span><strong>Email and password</strong></div><div><span>02</span><strong>One-time email code on every login</strong></div></div>
+      <div class="auth-aside-art" aria-hidden="true"><span class="auth-art-ring"></span><span class="auth-art-core">$</span><span class="auth-art-orbit"></span></div>
     </aside>
     <section class="auth-card" aria-labelledby="loginHeading">
-    <h1 id="loginHeading">Welcome back</h1><p class="auth-intro">Sign in with your verified email and password.</p>
+    <h1 id="loginHeading">Welcome back</h1><p class="auth-intro">Every sign-in requires a one-time code sent to your email.</p>
     <form id="loginForm" novalidate>
       <div class="form-group"><label for="loginEmail">Email address</label><input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
       <div class="form-group"><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required></div>
-      <p id="loginStatus" class="status-message" aria-live="polite"></p><button id="loginSubmit" class="btn" type="submit" style="width:100%">Sign in</button>
+      <p id="loginStatus" class="status-message" aria-live="polite"></p><button id="loginSubmit" class="btn" type="submit" style="width:100%">Continue</button>
     </form>
-    <section id="verifyPanel" class="hidden" aria-labelledby="verifyHeading"><h2 id="verifyHeading">Verify your email</h2><p class="auth-intro">We sent a one-time verification code to <strong id="verificationEmail"></strong>.</p>
+    <section id="verifyPanel" class="hidden" aria-labelledby="verifyHeading"><h2 id="verifyHeading">Enter login code</h2><p class="auth-intro">We sent a one-time code to <strong id="verificationEmail"></strong>. Enter it to finish signing in.</p>
       <form id="verifyForm" novalidate><div class="form-group"><label for="verificationCode">Email verification code</label><input id="verificationCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="6-digit code"></div>
-        <p id="verifyStatus" class="status-message" aria-live="polite"></p><button id="verifySubmit" class="btn" type="submit" style="width:100%">Verify email</button><button id="resendCode" class="btn btn-outline" type="button" style="width:100%; margin-top:.65rem">Send a new code</button>
+        <p id="verifyStatus" class="status-message" aria-live="polite"></p><button id="verifySubmit" class="btn" type="submit" style="width:100%">Verify and sign in</button><button id="resendCode" class="btn btn-outline" type="button" style="width:100%; margin-top:.65rem">Send a new code</button>
       </form>
     </section>
     <p class="auth-foot">New to Solaris? <a href="signup.html">Create an account</a></p>
@@ -38,42 +38,39 @@
     import { authClient } from './js/auth.js';
     const loginForm = document.getElementById('loginForm');
     const emailInput = document.getElementById('loginEmail');
+    const passwordInput = document.getElementById('loginPassword');
     const status = document.getElementById('loginStatus');
     const verifyStatus = document.getElementById('verifyStatus');
     const verifyPanel = document.getElementById('verifyPanel');
     const loginButton = document.getElementById('loginSubmit');
     const verifyButton = document.getElementById('verifySubmit');
+    let pendingPassword = '';
     function showStatus(element, message, state = '') { element.textContent = message; element.dataset.state = state; }
-    function getErrorMessage(error) { return error instanceof Error ? error.message : 'Something went wrong. Please try again.'; }
+    function getErrorMessage(error) { return error instanceof Error ? error.message : (error?.message || 'Something went wrong. Please try again.'); }
     function currentEmail() { return emailInput.value.trim().toLowerCase(); }
+    async function sendLoginOtp() {
+      const sendResult = await authClient.emailOtp.sendVerificationOtp({ email: currentEmail(), type: 'email-verification' });
+      if (sendResult.error) throw sendResult.error;
+    }
+    function showOtpStep(message) {
+      document.getElementById('verificationEmail').textContent = currentEmail();
+      loginForm.classList.add('hidden');
+      verifyPanel.classList.remove('hidden');
+      showStatus(verifyStatus, message || 'Enter the code from your email.', 'success');
+      document.getElementById('verificationCode').focus();
+    }
     loginForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!loginForm.reportValidity()) return;
       loginButton.disabled = true;
-      showStatus(status, 'Signing in…');
+      showStatus(status, 'Checking credentials…');
+      pendingPassword = passwordInput.value;
       try {
-        const loginResult = await authClient.signIn.email({ email: currentEmail(), password: document.getElementById('loginPassword').value, rememberMe: true });
+        const loginResult = await authClient.signIn.email({ email: currentEmail(), password: pendingPassword, rememberMe: true });
         if (loginResult.error) throw loginResult.error;
-        let sessionData = loginResult.data ?? loginResult;
-        if (!sessionData?.session || !sessionData?.user) {
-          const sessionResult = await authClient.getSession();
-          if (sessionResult.error) throw sessionResult.error;
-          sessionData = sessionResult.data ?? sessionResult;
-        }
-        if (!sessionData?.session || !sessionData?.user) {
-          const user = loginResult.data?.user ?? loginResult.user;
-          if (user?.emailVerified === false) {
-            const sendResult = await authClient.emailOtp.sendVerificationOtp({ email: currentEmail(), type: 'email-verification' });
-            if (sendResult.error) throw sendResult.error;
-            document.getElementById('verificationEmail').textContent = currentEmail();
-            loginForm.classList.add('hidden');
-            verifyPanel.classList.remove('hidden');
-            showStatus(verifyStatus, 'Your email needs verification. A new code has been sent; enter it below.', 'success');
-            return;
-          }
-          throw new Error('Neon accepted the sign-in request but did not establish an active session. If this email is not verified, choose “I need to verify my email” to request a code. Otherwise, check that your browser allows cookies for this site and try again.');
-        }
-        window.location.replace('dashboard.html');
+        await sendLoginOtp();
+        sessionStorage.setItem('solaris-login-otp-email', currentEmail());
+        showOtpStep('Password accepted. A one-time code was sent to your email.');
       } catch (error) {
         showStatus(status, getErrorMessage(error), 'error');
         loginButton.disabled = false;
@@ -84,8 +81,7 @@
       button.disabled = true;
       showStatus(verifyStatus, 'Sending a new code…');
       try {
-        const resendResult = await authClient.emailOtp.sendVerificationOtp({ email: currentEmail(), type: 'email-verification' });
-        if (resendResult.error) throw resendResult.error;
+        await sendLoginOtp();
         showStatus(verifyStatus, 'A new code has been sent. Check your inbox.', 'success');
       } catch (error) { showStatus(verifyStatus, getErrorMessage(error), 'error'); }
       finally { button.disabled = false; }
@@ -94,42 +90,34 @@
       event.preventDefault();
       if (!event.currentTarget.reportValidity()) return;
       verifyButton.disabled = true;
-      showStatus(verifyStatus, 'Verifying your email…');
+      showStatus(verifyStatus, 'Verifying code…');
       try {
-        const verifyResult = await authClient.emailOtp.verifyEmail({ email: currentEmail(), otp: document.getElementById('verificationCode').value.trim() });
+        const verifyResult = await authClient.emailOtp.verifyEmail({
+          email: currentEmail(),
+          otp: document.getElementById('verificationCode').value.trim(),
+        });
         if (verifyResult.error) throw verifyResult.error;
-        showStatus(verifyStatus, 'Email verified. Sign in with your email and password to continue.', 'success');
-        verifyPanel.classList.add('hidden');
-        loginForm.classList.remove('hidden');
-        document.getElementById('loginPassword').focus();
+
+        let sessionResult = await authClient.getSession();
+        if (!(sessionResult.data?.session || sessionResult.data?.user || sessionResult.session)) {
+          const again = await authClient.signIn.email({ email: currentEmail(), password: pendingPassword, rememberMe: true });
+          if (again.error) throw again.error;
+          sessionResult = await authClient.getSession();
+        }
+        sessionStorage.removeItem('solaris-login-otp-email');
+        window.location.replace('dashboard.html');
       } catch (error) {
         showStatus(verifyStatus, getErrorMessage(error), 'error');
         verifyButton.disabled = false;
       }
     });
     document.getElementById('loginEmail').addEventListener('change', () => {
-      if (!verifyPanel.classList.contains('hidden')) { verifyPanel.classList.add('hidden'); loginForm.classList.remove('hidden'); }
+      if (!verifyPanel.classList.contains('hidden')) {
+        verifyPanel.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        loginButton.disabled = false;
+      }
     });
-    const verifyAction = document.createElement('button');
-    verifyAction.type = 'button';
-    verifyAction.className = 'btn btn-outline';
-    verifyAction.style.cssText = 'width:100%; margin-top:.65rem';
-    verifyAction.textContent = 'I need to verify my email';
-    verifyAction.addEventListener('click', async () => {
-      if (!emailInput.value.trim()) { showStatus(status, 'Enter your email address first.', 'error'); emailInput.focus(); return; }
-      verifyAction.disabled = true;
-      showStatus(status, 'Sending a verification code…');
-      try {
-        const sendResult = await authClient.emailOtp.sendVerificationOtp({ email: currentEmail(), type: 'email-verification' });
-        if (sendResult.error) throw sendResult.error;
-        document.getElementById('verificationEmail').textContent = currentEmail();
-        loginForm.classList.add('hidden');
-        verifyPanel.classList.remove('hidden');
-        showStatus(verifyStatus, 'A verification code has been sent. Check your inbox.');
-      } catch (error) { showStatus(status, getErrorMessage(error), 'error'); }
-      finally { verifyAction.disabled = false; }
-    });
-    loginForm.append(verifyAction);
   </script>
 </body>
 </html>
