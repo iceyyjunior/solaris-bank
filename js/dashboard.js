@@ -8,8 +8,15 @@ const userName = document.getElementById('userName');
 const signOutButton = document.getElementById('signOutButton');
 const balanceAmount = document.getElementById('balanceAmount');
 const balanceMeta = document.getElementById('balanceMeta');
+const accountNumberEl = document.getElementById('accountNumber');
 const fundingButton = document.getElementById('fundingButton');
 const fundingStatus = document.getElementById('fundingStatus');
+
+function formatAccountNumber(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (digits.length !== 10) return value || '—';
+  return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
+}
 
 async function loadBalances() {
   try {
@@ -19,6 +26,9 @@ async function loadBalances() {
     }
     if (balanceMeta) {
       balanceMeta.textContent = `Reserved ${formatUsd(data.balances?.reserved)} · Allocated ${formatUsd(data.balances?.allocated)}`;
+    }
+    if (accountNumberEl) {
+      accountNumberEl.textContent = formatAccountNumber(data.account_number);
     }
     if (fundingStatus) {
       fundingStatus.textContent = '';
@@ -45,10 +55,7 @@ try {
     consumeLoginWelcome();
   }
 } catch (error) {
-  if (gateMessage) {
-    gateMessage.hidden = false;
-    gateMessage.textContent = 'We could not check your sign-in. Please reload or sign in again.';
-  }
+  window.location.replace('login.html');
   console.error('Unable to load the Solaris account session.', error);
 }
 
@@ -60,10 +67,6 @@ signOutButton?.addEventListener('click', async () => {
     window.location.replace('login.html');
   } catch (error) {
     signOutButton.disabled = false;
-    if (gateMessage) {
-      gateMessage.hidden = false;
-      gateMessage.textContent = 'Sign-out could not be completed. Please try again.';
-    }
     console.error('Unable to sign out.', error);
   }
 });
