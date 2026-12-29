@@ -24,21 +24,21 @@
       <div class="page-hero-card">
         <div class="eyebrow">FUNDING</div>
         <h1>Deposit</h1>
-        <p>Add funds to your Solaris account.</p>
+        <p>Add funds using your Solaris account number.</p>
       </div>
 
       <form class="form-card" id="depositForm" novalidate>
+        <div class="form-group">
+          <label for="accountNumber">Account number</label>
+          <input id="accountNumber" type="text" readonly value="Loading…">
+        </div>
         <div class="form-group">
           <label for="amount">Amount (USD)</label>
           <input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00" inputmode="decimal">
         </div>
         <div class="form-group">
-          <label for="reference">Reference (optional)</label>
-          <input id="reference" type="text" maxlength="80" placeholder="e.g. Wire ref or note">
-        </div>
-        <div class="form-group">
           <label for="notes">Notes (optional)</label>
-          <input id="notes" type="text" maxlength="200" placeholder="Anything your team should know">
+          <input id="notes" type="text" maxlength="200" placeholder="Optional note">
         </div>
         <button type="submit" class="btn btn-glow" id="depositSubmit">Deposit</button>
         <p id="depositStatus" class="status-message" aria-live="polite"></p>
@@ -57,15 +57,33 @@
   <script type="module">
     import { authClient } from './js/auth.js';
     import { moneyApi, formatUsd } from './js/money.js';
-    import { celebrateTransaction } from './js/motion.js';
+    import { celebrateDeposit } from './js/motion.js';
 
     const form = document.getElementById('depositForm');
     const status = document.getElementById('depositStatus');
     const button = document.getElementById('depositSubmit');
+    const accountInput = document.getElementById('accountNumber');
+    let accountNumber = '';
+
+    function formatAccountNumber(value) {
+      const digits = String(value || '').replace(/\D/g, '');
+      if (digits.length !== 10) return value || '';
+      return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
+    }
 
     const session = await authClient.getSession();
     if (!(session?.data?.user || session?.user)) {
       window.location.replace('login.html');
+    } else {
+      try {
+        const data = await moneyApi('balances');
+        accountNumber = data.account_number || '';
+        accountInput.value = formatAccountNumber(accountNumber) || 'Unavailable';
+      } catch (error) {
+        accountInput.value = 'Unavailable';
+        status.textContent = error.message || 'Could not load account number.';
+        status.dataset.state = 'error';
+      }
     }
 
     form.addEventListener('submit', async (event) => {
@@ -77,23 +95,27 @@
         status.dataset.state = 'error';
         return;
       }
+      if (!accountNumber) {
+        status.textContent = 'Account number is not ready yet.';
+        status.dataset.state = 'error';
+        return;
+      }
       button.disabled = true;
       status.textContent = 'Processing deposit…';
       status.dataset.state = '';
       try {
-        const result = await moneyApi('request_deposit', {
+        await moneyApi('request_deposit', {
           body: {
             amount,
             currency: 'USD',
-            reference: document.getElementById('reference').value.trim() || `deposit-${Date.now()}`,
+            reference: `ACC-${accountNumber}`,
             notes: document.getElementById('notes').value.trim() || null,
           },
         });
-        const id = result.deposit?.id || '';
-        status.textContent = `Deposit submitted${id ? ` · ${id.slice(0, 8)}` : ''}`;
-        status.dataset.state = 'success';
-        celebrateTransaction('Deposit submitted', formatUsd(amount));
+        status.textContent = '';
+        celebrateDeposit(formatUsd(amount), formatAccountNumber(accountNumber));
         form.reset();
+        accountInput.value = formatAccountNumber(accountNumber);
       } catch (error) {
         status.textContent = error.message || 'Deposit failed.';
         status.dataset.state = 'error';
