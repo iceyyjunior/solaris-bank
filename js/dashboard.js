@@ -1,5 +1,6 @@
 import { authClient } from './auth.js';
 import { moneyApi, formatUsd } from './money.js';
+import { consumeLoginWelcome } from './motion.js';
 
 const gateMessage = document.getElementById('authGateMessage');
 const appContent = document.getElementById('dashboardContent');
@@ -20,11 +21,12 @@ async function loadBalances() {
       balanceMeta.textContent = `Reserved ${formatUsd(data.balances?.reserved)} · Allocated ${formatUsd(data.balances?.allocated)}`;
     }
     if (fundingStatus) {
-      fundingStatus.textContent = 'Balances are live from the Solaris ledger.';
+      fundingStatus.textContent = '';
     }
   } catch (error) {
     if (fundingStatus) {
-      fundingStatus.textContent = error.message || 'Could not load ledger balances.';
+      fundingStatus.textContent = error.message || 'Could not load balances.';
+      fundingStatus.dataset.state = 'error';
     }
   }
 }
@@ -40,6 +42,7 @@ try {
     if (appContent) appContent.hidden = false;
     if (userName) userName.textContent = user.name || user.email || 'Customer';
     await loadBalances();
+    consumeLoginWelcome();
   }
 } catch (error) {
   if (gateMessage) {
@@ -65,26 +68,6 @@ signOutButton?.addEventListener('click', async () => {
   }
 });
 
-fundingButton?.addEventListener('click', async () => {
-  const raw = window.prompt('Deposit amount (USD) to request for review:');
-  if (raw == null) return;
-  const amount = Number(raw);
-  if (!Number.isFinite(amount) || amount <= 0) {
-    if (fundingStatus) fundingStatus.textContent = 'Enter a valid deposit amount.';
-    return;
-  }
-  fundingButton.disabled = true;
-  if (fundingStatus) fundingStatus.textContent = 'Submitting deposit request…';
-  try {
-    const result = await moneyApi('request_deposit', {
-      body: { amount, currency: 'USD', reference: `web-${Date.now()}` },
-    });
-    if (fundingStatus) {
-      fundingStatus.textContent = `Deposit request submitted (${result.deposit?.id}). An admin must approve before funds are credited.`;
-    }
-  } catch (error) {
-    if (fundingStatus) fundingStatus.textContent = error.message || 'Deposit request failed.';
-  } finally {
-    fundingButton.disabled = false;
-  }
+fundingButton?.addEventListener('click', () => {
+  window.location.href = 'deposit.html';
 });

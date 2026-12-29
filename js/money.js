@@ -1,5 +1,13 @@
+const GET_ACTIONS = new Set([
+  'balances',
+  'profile',
+  'history',
+  'savings_goals',
+  'admin_queue',
+]);
+
 export async function moneyApi(action, options = {}) {
-  const method = options.method || (action === 'balances' ? 'GET' : 'POST');
+  const method = options.method || (GET_ACTIONS.has(action) ? 'GET' : 'POST');
   const url = `/api/money?action=${encodeURIComponent(action)}`;
   const init = {
     method,
