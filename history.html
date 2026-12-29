@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#000000">
+  <title>Activity | Solaris Bank</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('solaris-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <link rel="stylesheet" href="css/style.css"><script src="js/theme.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
+  <main><section class="section"><div class="section-heading"><h1>Account activity</h1><p>Ledger entries for your Solaris account.</p></div>
+    <p id="historyStatus" class="status-message" aria-live="polite">Loading…</p>
+    <div id="historyList" class="cards" style="max-width:720px;margin:0 auto"></div>
+  </section></main>
+  <script type="module">
+    import { authClient } from './js/auth.js';
+    import { moneyApi, formatUsd } from './js/money.js';
+    const session = await authClient.getSession();
+    if (!(session?.data?.user || session?.user)) window.location.replace('login.html');
+    const list = document.getElementById('historyList');
+    const status = document.getElementById('historyStatus');
+    try {
+      const data = await moneyApi('history');
+      const entries = data.entries || [];
+      status.textContent = entries.length ? '' : 'No ledger activity yet.';
+      list.innerHTML = entries.map((e) => `
+        <article class="card">
+          <div class="eyebrow">${e.entry_type} · ${e.direction}</div>
+          <h2>${formatUsd(e.amount)} <small style="font-weight:400">${e.account_type}</small></h2>
+          <p>${e.description || 'Ledger entry'}</p>
+          <p class="muted">${new Date(e.created_at).toLocaleString()}</p>
+        </article>`).join('');
+    } catch (error) {
+      status.textContent = error.message || 'Could not load activity.';
+      status.dataset.state = 'error';
+    }
+  </script>
+</body>
+</html>

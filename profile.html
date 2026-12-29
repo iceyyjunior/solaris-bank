@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#000000">
+  <title>Profile | Solaris Bank</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('solaris-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <link rel="stylesheet" href="css/style.css"><script src="js/theme.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
+  <main><section class="section"><div class="section-heading"><h1>Account profile</h1><p>Provide your full name, date of birth, home address, tax ID, and phone number.</p></div>
+    <form class="form-card" id="profileForm" novalidate>
+      <div class="form-group"><label for="fullName">Full name</label><input id="fullName" type="text" required maxlength="100" autocomplete="name"></div>
+      <div class="form-group"><label for="dateOfBirth">Date of birth</label><input id="dateOfBirth" type="date" required></div>
+      <div class="form-group"><label for="homeAddress">Home address</label><textarea id="homeAddress" required maxlength="500" rows="3"></textarea></div>
+      <div class="form-group"><label for="taxId">Tax ID</label><input id="taxId" type="text" required maxlength="64" autocomplete="off"></div>
+      <div class="form-group"><label for="phoneNumber">Phone number</label><input id="phoneNumber" type="tel" required maxlength="32" autocomplete="tel"></div>
+      <button type="submit" class="btn" id="profileSubmit">Save profile</button>
+      <p id="profileStatus" class="status-message" aria-live="polite"></p>
+    </form>
+  </section></main>
+  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">Profile details are stored securely for your Solaris account.</p></div></footer>
+  <script type="module">
+    import { authClient } from './js/auth.js';
+    import { moneyApi } from './js/money.js';
+    const form = document.getElementById('profileForm');
+    const status = document.getElementById('profileStatus');
+    const button = document.getElementById('profileSubmit');
+    const session = await authClient.getSession();
+    const user = session?.data?.user || session?.user;
+    if (!user) window.location.replace('login.html');
+    try {
+      const data = await moneyApi('profile');
+      const p = data.profile || {};
+      if (p.full_name) fullName.value = p.full_name;
+      if (p.date_of_birth) dateOfBirth.value = p.date_of_birth;
+      if (p.home_address) homeAddress.value = p.home_address;
+      if (p.tax_id) taxId.value = p.tax_id;
+      if (p.phone_number) phoneNumber.value = p.phone_number;
+    } catch (error) {
+      status.textContent = error.message || 'Could not load profile.';
+      status.dataset.state = 'error';
+    }
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      button.disabled = true;
+      status.textContent = 'Saving…';
+      status.dataset.state = '';
+      try {
+        await moneyApi('save_profile', {
+          body: {
+            full_name: fullName.value.trim(),
+            date_of_birth: dateOfBirth.value,
+            home_address: homeAddress.value.trim(),
+            tax_id: taxId.value.trim(),
+            phone_number: phoneNumber.value.trim(),
+          },
+        });
+        status.textContent = 'Profile saved.';
+        status.dataset.state = 'success';
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+      } catch (error) {
+        status.textContent = error.message || 'Could not save profile.';
+        status.dataset.state = 'error';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#000000">
+  <title>Admin | Solaris Bank</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('solaris-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <link rel="stylesheet" href="css/style.css"><script src="js/theme.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
+  <main><section class="section"><div class="section-heading"><h1>Admin review</h1><p>Approve deposits and complete or reject reserved bank transfers.</p></div>
+    <p id="adminStatus" class="status-message" aria-live="polite">Loading…</p>
+    <h2>Pending deposits</h2><div id="depositList" class="cards" style="max-width:720px;margin:0 auto 2rem"></div>
+    <h2>Reserved bank transfers</h2><div id="transferList" class="cards" style="max-width:720px;margin:0 auto"></div>
+  </section></main>
+  <script type="module">
+    import { authClient } from './js/auth.js';
+    import { moneyApi, formatUsd } from './js/money.js';
+    const session = await authClient.getSession();
+    if (!(session?.data?.user || session?.user)) window.location.replace('login.html');
+    const status = document.getElementById('adminStatus');
+    async function load() {
+      try {
+        const data = await moneyApi('admin_queue');
+        status.textContent = '';
+        const deposits = data.deposits || [];
+        const transfers = data.transfers || [];
+        depositList.innerHTML = deposits.length ? deposits.map((d) => `
+          <article class="card" data-id="${d.id}">
+            <div class="eyebrow">${d.status}</div>
+            <h2>${formatUsd(d.amount)}</h2>
+            <p>User: ${d.user_id}</p>
+            <button class="btn" data-approve-deposit="${d.id}">Approve &amp; credit available</button>
+          </article>`).join('') : '<p class="muted">No pending deposits.</p>';
+        transferList.innerHTML = transfers.length ? transfers.map((t) => `
+          <article class="card">
+            <div class="eyebrow">${t.status} · ${t.transfer_type}</div>
+            <h2>${formatUsd(t.amount)}</h2>
+            <p>${t.recipient_name || ''} ${t.recipient_bank || ''}</p>
+            <button class="btn" data-complete-transfer="${t.id}">Mark paid</button>
+            <button class="btn btn-outline" data-reject-transfer="${t.id}" style="margin-left:.5rem">Reject &amp; release</button>
+          </article>`).join('') : '<p class="muted">No reserved transfers.</p>';
+      } catch (error) {
+        status.textContent = error.message || 'Admin access required or queue failed to load.';
+        status.dataset.state = 'error';
+      }
+    }
+    document.body.addEventListener('click', async (event) => {
+      const approve = event.target.getAttribute('data-approve-deposit');
+      const complete = event.target.getAttribute('data-complete-transfer');
+      const reject = event.target.getAttribute('data-reject-transfer');
+      try {
+        if (approve) {
+          event.target.disabled = true;
+          await moneyApi('admin_approve_deposit', { body: { deposit_id: approve, idempotency_key: crypto.randomUUID() } });
+          await load();
+        }
+        if (complete) {
+          event.target.disabled = true;
+          await moneyApi('admin_complete_transfer', { body: { transfer_id: complete, idempotency_key: crypto.randomUUID() } });
+          await load();
+        }
+        if (reject) {
+          event.target.disabled = true;
+          await moneyApi('admin_reject_transfer', { body: { transfer_id: reject, idempotency_key: crypto.randomUUID() } });
+          await load();
+        }
+      } catch (error) {
+        status.textContent = error.message || 'Action failed';
+        status.dataset.state = 'error';
+      }
+    });
+    await load();
+  </script>
+</body>
+</html>
