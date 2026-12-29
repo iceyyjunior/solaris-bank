@@ -3,6 +3,10 @@
     {
       "source": "/api/neon-auth/:path*",
       "destination": "/api/neon-auth-proxy?__neon_path=:path*"
+    },
+    {
+      "source": "/api/money",
+      "destination": "/api/money"
     }
   ]
 }

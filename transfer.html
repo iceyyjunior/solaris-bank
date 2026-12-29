@@ -8,17 +8,59 @@
 </head>
 <body>
   <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
-  <main><section class="section"><div class="section-heading"><h1>Bank transfer</h1><p>Review the details in this transfer interface.</p></div>
-    <form class="form-card" data-ui-only-form data-message="This transfer interface is not connected to a financial service. Nothing was sent.">
+  <main><section class="section"><div class="section-heading"><h1>Bank transfer</h1><p>Funds are reserved from your available balance when you submit. Settlement is completed after review.</p></div>
+    <form class="form-card" id="transferForm" novalidate>
       <div class="form-group"><label for="recipient">Recipient name</label><input id="recipient" type="text" autocomplete="name" required></div>
       <div class="form-group"><label for="accountNumber">Account number</label><input id="accountNumber" type="text" inputmode="numeric" required></div>
       <div class="form-group"><label for="bankName">Bank</label><input id="bankName" type="text" required></div>
       <div class="form-group"><label for="amount">Amount (USD)</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
       <div class="form-group"><label for="narration">Note (optional)</label><input id="narration" type="text" maxlength="140"></div>
-      <button type="submit" class="btn">Review transfer</button><p class="ui-only-status" data-ui-only-status aria-live="polite">Interface only. No transfer is submitted.</p>
+      <button type="submit" class="btn" id="transferSubmit">Submit transfer</button>
+      <p id="transferStatus" class="status-message" aria-live="polite"></p>
     </form>
   </section></main>
-  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">This transfer interface does not submit or move money.</p></div></footer>
-  <script src="js/ui-only.js"></script>
+  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">Transfers reserve available funds via the ledger. Money moves only through apply_ledger_entry.</p></div></footer>
+  <script type="module">
+    import { authClient } from './js/auth.js';
+    import { moneyApi } from './js/money.js';
+
+    const form = document.getElementById('transferForm');
+    const status = document.getElementById('transferStatus');
+    const button = document.getElementById('transferSubmit');
+
+    const session = await authClient.getSession();
+    const user = session?.data?.user || session?.user;
+    if (!user) {
+      window.location.replace('login.html');
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      button.disabled = true;
+      status.textContent = 'Reserving funds…';
+      status.dataset.state = '';
+      try {
+        const result = await moneyApi('bank_transfer', {
+          body: {
+            recipient_name: document.getElementById('recipient').value.trim(),
+            recipient_account: document.getElementById('accountNumber').value.trim(),
+            recipient_bank: document.getElementById('bankName').value.trim(),
+            amount: Number(document.getElementById('amount').value),
+            narration: document.getElementById('narration').value.trim() || null,
+            idempotency_key: crypto.randomUUID(),
+          },
+        });
+        status.textContent = `Transfer reserved. Reference: ${result.transfer_id}`;
+        status.dataset.state = 'success';
+        form.reset();
+      } catch (error) {
+        status.textContent = error.message || 'Transfer failed';
+        status.dataset.state = 'error';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>

@@ -32,9 +32,9 @@
       <div class="dashboard-overview">
         <section class="dashboard-section balance-card" aria-label="Account balance summary">
           <div class="balance-header"><div><span class="balance-kicker">CURRENT ACCOUNT</span><span class="muted">Available balance</span></div><button id="fundingButton" class="btn" type="button">Add money <span aria-hidden="true">↗</span></button></div>
-          <div class="balance-amount">$12,450.75</div>
-          <div class="balance-foot"><span>Solaris everyday account</span><span class="balance-status"><i></i> Account overview</span></div>
-          <p id="fundingStatus" class="ui-only-status" aria-live="polite">Funding and balance data are not connected to a banking service.</p>
+          <div class="balance-amount" id="balanceAmount">$0.00</div>
+          <div class="balance-foot"><span id="balanceMeta">Reserved $0.00 · Allocated $0.00</span><span class="balance-status"><i></i> Ledger live</span></div>
+          <p id="fundingStatus" class="ui-only-status" aria-live="polite">Loading ledger balances…</p>
         </section>
 
         <section class="dashboard-section quick-row" aria-label="Quick actions"><h2>Quick actions</h2>
@@ -71,10 +71,5 @@
   </nav>
 
   <script type="module" src="js/dashboard.js"></script>
-  <script>
-    document.getElementById('fundingButton').addEventListener('click', () => {
-      document.getElementById('fundingStatus').textContent = 'Funding is not connected from this interface.';
-    });
-  </script>
 </body>
 </html>

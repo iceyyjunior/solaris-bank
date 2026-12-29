@@ -8,15 +8,56 @@
 </head>
 <body>
   <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
-  <main><section class="section"><div class="section-heading"><h1>Person-to-person payment</h1><p>Enter a recipient and payment amount to review the interface.</p></div>
-    <form class="form-card" data-ui-only-form data-message="This payment interface is not connected to a financial service. Nothing was sent.">
-      <div class="form-group"><label for="recipient">Recipient email, phone, or username</label><input id="recipient" type="text" autocomplete="off" required></div>
+  <main><section class="section"><div class="section-heading"><h1>Person-to-person payment</h1><p>Send to another Solaris account by email. Funds move instantly between available balances through the ledger.</p></div>
+    <form class="form-card" id="p2pForm" novalidate>
+      <div class="form-group"><label for="recipient">Recipient email</label><input id="recipient" type="email" autocomplete="email" required placeholder="friend@example.com"></div>
       <div class="form-group"><label for="amount">Amount (USD)</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
       <div class="form-group"><label for="note">Note (optional)</label><input id="note" type="text" maxlength="140"></div>
-      <button type="submit" class="btn">Review payment</button><p class="ui-only-status" data-ui-only-status aria-live="polite">Interface only. No payment is submitted.</p>
+      <button type="submit" class="btn" id="p2pSubmit">Send payment</button>
+      <p id="p2pStatus" class="status-message" aria-live="polite"></p>
     </form>
   </section></main>
-  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">This payment interface does not submit or move money.</p></div></footer>
-  <script src="js/ui-only.js"></script>
+  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">P2P payments debit your available balance and credit the recipient through apply_ledger_entry.</p></div></footer>
+  <script type="module">
+    import { authClient } from './js/auth.js';
+    import { moneyApi } from './js/money.js';
+
+    const form = document.getElementById('p2pForm');
+    const status = document.getElementById('p2pStatus');
+    const button = document.getElementById('p2pSubmit');
+
+    const session = await authClient.getSession();
+    const user = session?.data?.user || session?.user;
+    if (!user) {
+      window.location.replace('login.html');
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      button.disabled = true;
+      status.textContent = 'Sending payment…';
+      status.dataset.state = '';
+      try {
+        const result = await moneyApi('p2p_transfer', {
+          body: {
+            recipient: document.getElementById('recipient').value.trim(),
+            amount: Number(document.getElementById('amount').value),
+            note: document.getElementById('note').value.trim() || null,
+            idempotency_key: crypto.randomUUID(),
+          },
+        });
+        const name = result.recipient?.name || result.recipient?.email || 'recipient';
+        status.textContent = `Payment completed to ${name}. Reference: ${result.transfer_id}`;
+        status.dataset.state = 'success';
+        form.reset();
+      } catch (error) {
+        status.textContent = error.message || 'Payment failed';
+        status.dataset.state = 'error';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
