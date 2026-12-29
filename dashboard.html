@@ -30,15 +30,17 @@
 
       <div class="dashboard-overview">
         <section class="dashboard-section balance-card" aria-label="Account balance summary">
-          <div class="balance-header"><div><span class="balance-kicker">CURRENT ACCOUNT</span><span class="muted">Available balance</span></div><button id="fundingButton" class="btn" type="button">Add money <span aria-hidden="true">↗</span></button></div>
+          <div class="balance-header"><div><span class="balance-kicker">CURRENT ACCOUNT</span><span class="muted">Available balance</span></div><a href="deposit.html" id="fundingButton" class="btn btn-glow">Add money <span aria-hidden="true">↗</span></a></div>
           <div class="balance-amount" id="balanceAmount">$0.00</div>
-          <div class="balance-foot"><span id="balanceMeta">Reserved $0.00 · Allocated $0.00</span><span class="balance-status"><i></i> Ledger live</span></div>
-          <p id="fundingStatus" class="ui-only-status" aria-live="polite">Loading ledger balances…</p>
+          <div class="balance-foot"><span id="balanceMeta">Reserved $0.00 · Allocated $0.00</span><span class="balance-status"><i></i> Live</span></div>
+          <p id="fundingStatus" class="ui-only-status" aria-live="polite"></p>
         </section>
 
         <section class="dashboard-section quick-row" aria-label="Quick actions"><h2>Quick actions</h2>
+          <a href="deposit.html" class="quick-item"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span><span>Deposit</span></a>
           <a href="p2p.html" class="quick-item"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><span>Person-to-person</span></a>
           <a href="transfer.html" class="quick-item"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17V7m0 0L3 11m4-4 4 4"/><path d="M17 7v10m0 0 4-4m-4 4-4-4"/></svg></span><span>Transfer</span></a>
+          <a href="cheque.html" class="quick-item"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h6M7 15h4"/></svg></span><span>Cheque</span></a>
           <a href="savings.html" class="quick-item"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2"/></svg></span><span>Savings</span></a>
           <a href="history.html" class="quick-item"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><span>Activity</span></a>
         </section>
@@ -47,6 +49,7 @@
       <section class="dashboard-section dashboard-services" aria-labelledby="servicesTitle">
         <div class="dashboard-section-heading"><div><div class="eyebrow">EXPLORE YOUR TOOLS</div><h2 id="servicesTitle">Services</h2></div><a href="invest.html">View investments <span aria-hidden="true">↗</span></a></div>
         <div class="services-grid">
+          <a href="deposit.html" class="service-item"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>Deposit</a>
           <a href="transfer.html" class="service-item"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17V7m0 0L3 11m4-4 4 4"/><path d="M17 7v10m0 0 4-4m-4 4-4-4"/></svg></span>Transfer</a>
           <a href="cheque.html" class="service-item"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h6M7 15h4"/></svg></span>Cheque</a>
           <a href="p2p.html" class="service-item"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>Payments</a>
@@ -59,7 +62,7 @@
       <section class="dashboard-section promo">
         <strong>Plan ahead</strong>
         <p class="muted">Create a savings goal and follow your progress.</p>
-        <a href="savings.html" class="btn">Explore savings</a>
+        <a href="savings.html" class="btn btn-glow">Explore savings</a>
       </section>
     </div>
   </main>
