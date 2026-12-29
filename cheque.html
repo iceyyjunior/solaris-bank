@@ -8,15 +8,45 @@
 </head>
 <body>
   <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
-  <main><section class="section"><div class="section-heading"><h1>Cheque deposit</h1><p>Review the details for a cheque deposit.</p></div>
-    <form class="form-card" data-ui-only-form data-message="This cheque interface is not connected to a banking service. No file or deposit was submitted.">
+  <main><section class="section"><div class="section-heading"><h1>Cheque deposit</h1><p>Submit cheque deposit details for review. Funds are credited only after admin approval.</p></div>
+    <form class="form-card" id="chequeForm" novalidate>
       <div class="form-group"><label for="amount">Cheque amount (USD)</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
-      <div class="form-group"><label for="chequeImage">Cheque image</label><input id="chequeImage" type="file" accept="image/*" required><p class="form-help">The selected file stays in your browser and is not uploaded.</p></div>
+      <div class="form-group"><label for="chequeImage">Cheque image (optional reference)</label><input id="chequeImage" type="file" accept="image/*"><p class="form-help">Image is kept in your browser for reference and is not uploaded in this version.</p></div>
       <div class="form-group"><label for="clearanceDate">Expected clearance date (optional)</label><input id="clearanceDate" type="date"></div>
-      <button type="submit" class="btn">Review deposit</button><p class="ui-only-status" data-ui-only-status aria-live="polite">Interface only. No file or deposit is submitted.</p>
+      <div class="form-group"><label for="notes">Notes</label><input id="notes" type="text" maxlength="200"></div>
+      <button type="submit" class="btn" id="chequeSubmit">Submit for review</button>
+      <p id="chequeStatus" class="status-message" aria-live="polite"></p>
     </form>
   </section></main>
-  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">This cheque interface does not upload files or submit deposits.</p></div></footer>
-  <script src="js/ui-only.js"></script>
+  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">Cheque deposits create a pending deposit request. Available balance is credited only after approval.</p></div></footer>
+  <script type="module">
+    import { authClient } from './js/auth.js';
+    import { moneyApi } from './js/money.js';
+    const session = await authClient.getSession();
+    if (!(session?.data?.user || session?.user)) window.location.replace('login.html');
+    chequeForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!chequeForm.reportValidity()) return;
+      chequeSubmit.disabled = true;
+      chequeStatus.textContent = 'Submitting deposit request…';
+      try {
+        const result = await moneyApi('request_deposit', {
+          body: {
+            amount: Number(amount.value),
+            reference: clearanceDate.value ? `cheque-${clearanceDate.value}` : `cheque-${Date.now()}`,
+            notes: notes.value.trim() || 'Cheque deposit request',
+          },
+        });
+        chequeStatus.textContent = `Deposit request submitted (${result.deposit?.id}). Awaiting admin approval.`;
+        chequeStatus.dataset.state = 'success';
+        chequeForm.reset();
+      } catch (error) {
+        chequeStatus.textContent = error.message || 'Could not submit deposit.';
+        chequeStatus.dataset.state = 'error';
+      } finally {
+        chequeSubmit.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
