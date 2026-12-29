@@ -2,36 +2,45 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#000000">
-  <title>Person-to-person payments | Solaris Bank</title>
+  <title>Person-to-person | Solaris Bank</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('solaris-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <link rel="stylesheet" href="css/style.css"><script src="js/theme.js" defer></script>
 </head>
-<body>
-  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
-  <main><section class="section"><div class="section-heading"><h1>Person-to-person payment</h1><p>Send to another Solaris account by email. Funds move instantly between available balances through the ledger.</p></div>
-    <form class="form-card" id="p2pForm" novalidate>
-      <div class="form-group"><label for="recipient">Recipient email</label><input id="recipient" type="email" autocomplete="email" required placeholder="friend@example.com"></div>
-      <div class="form-group"><label for="amount">Amount (USD)</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
-      <div class="form-group"><label for="note">Note (optional)</label><input id="note" type="text" maxlength="140"></div>
-      <button type="submit" class="btn" id="p2pSubmit">Send payment</button>
-      <p id="p2pStatus" class="status-message" aria-live="polite"></p>
-    </form>
-  </section></main>
-  <footer class="site-footer"><div class="footer-inner"><a class="logo" href="index.html">Solaris Bank</a><p class="footer-note">P2P payments debit your available balance and credit the recipient through apply_ledger_entry.</p></div></footer>
+<body class="has-bottom-nav">
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="dashboard.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button></div></nav></header>
+  <main>
+    <section class="section page-shell">
+      <div class="page-hero-card">
+        <div class="eyebrow">P2P</div>
+        <h1>Person-to-person</h1>
+        <p>Send money to another Solaris account by email.</p>
+      </div>
+      <form class="form-card" id="p2pForm" novalidate>
+        <div class="form-group"><label for="recipient">Recipient email</label><input id="recipient" type="email" autocomplete="email" required placeholder="friend@example.com"></div>
+        <div class="form-group"><label for="amount">Amount (USD)</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="form-group"><label for="note">Note (optional)</label><input id="note" type="text" maxlength="140"></div>
+        <button type="submit" class="btn btn-glow" id="p2pSubmit">Send payment</button>
+        <p id="p2pStatus" class="status-message" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <nav class="bottom-nav" aria-label="Primary">
+    <a href="dashboard.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Account</a>
+    <a href="savings.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2"/></svg></span>Savings</a>
+    <a href="invest.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg></span>Invest</a>
+    <a href="transfer.html" class="active"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17V7m0 0L3 11m4-4 4 4"/><path d="M17 7v10m0 0 4-4m-4 4-4-4"/></svg></span>Transfers</a>
+    <a href="settings.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></span>Settings</a>
+  </nav>
   <script type="module">
     import { authClient } from './js/auth.js';
-    import { moneyApi } from './js/money.js';
-
+    import { moneyApi, formatUsd } from './js/money.js';
+    import { celebrateTransaction } from './js/motion.js';
     const form = document.getElementById('p2pForm');
     const status = document.getElementById('p2pStatus');
     const button = document.getElementById('p2pSubmit');
-
     const session = await authClient.getSession();
     const user = session?.data?.user || session?.user;
-    if (!user) {
-      window.location.replace('login.html');
-    }
-
+    if (!user) window.location.replace('login.html');
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
@@ -39,17 +48,19 @@
       status.textContent = 'Sending payment…';
       status.dataset.state = '';
       try {
+        const amount = Number(document.getElementById('amount').value);
         const result = await moneyApi('p2p_transfer', {
           body: {
             recipient: document.getElementById('recipient').value.trim(),
-            amount: Number(document.getElementById('amount').value),
+            amount,
             note: document.getElementById('note').value.trim() || null,
             idempotency_key: crypto.randomUUID(),
           },
         });
         const name = result.recipient?.name || result.recipient?.email || 'recipient';
-        status.textContent = `Payment completed to ${name}. Reference: ${result.transfer_id}`;
+        status.textContent = `Sent to ${name}`;
         status.dataset.state = 'success';
+        celebrateTransaction('Payment sent', formatUsd(amount));
         form.reset();
       } catch (error) {
         status.textContent = error.message || 'Payment failed';

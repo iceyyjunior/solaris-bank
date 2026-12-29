@@ -10,7 +10,7 @@
   <script src="js/theme.js" defer></script>
 </head>
 <body>
-  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="signup.html" class="btn">Create account</a></div></nav></header>
+  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button><a href="signup.html" class="btn btn-glow">Create account</a></div></nav></header>
   <main class="auth-shell">
     <aside class="auth-aside" aria-labelledby="authAsideHeading">
       <div class="eyebrow">SOLARIS BANK · ACCOUNT ACCESS</div>
@@ -20,15 +20,15 @@
       <div class="auth-aside-art" aria-hidden="true"><span class="auth-art-ring"></span><span class="auth-art-core">$</span><span class="auth-art-orbit"></span></div>
     </aside>
     <section class="auth-card" aria-labelledby="loginHeading">
-    <h1 id="loginHeading">Welcome back</h1><p class="auth-intro">Every sign-in requires a one-time code sent to your email.</p>
+    <h1 id="loginHeading">Welcome back</h1><p class="auth-intro">Enter your email and password to continue.</p>
     <form id="loginForm" novalidate>
       <div class="form-group"><label for="loginEmail">Email address</label><input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
       <div class="form-group"><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required></div>
-      <p id="loginStatus" class="status-message" aria-live="polite"></p><button id="loginSubmit" class="btn" type="submit" style="width:100%">Continue</button>
+      <p id="loginStatus" class="status-message" aria-live="polite"></p><button id="loginSubmit" class="btn btn-glow" type="submit" style="width:100%">Continue</button>
     </form>
-    <section id="verifyPanel" class="hidden" aria-labelledby="verifyHeading"><h2 id="verifyHeading">Enter login code</h2><p class="auth-intro">We sent a one-time code to <strong id="verificationEmail"></strong>. Enter it to finish signing in.</p>
+    <section id="verifyPanel" class="hidden" aria-labelledby="verifyHeading"><h2 id="verifyHeading">Enter login code</h2><p class="auth-intro">We sent a one-time code to <strong id="verificationEmail"></strong>.</p>
       <form id="verifyForm" novalidate><div class="form-group"><label for="verificationCode">Email verification code</label><input id="verificationCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="6-digit code"></div>
-        <p id="verifyStatus" class="status-message" aria-live="polite"></p><button id="verifySubmit" class="btn" type="submit" style="width:100%">Verify and sign in</button><button id="resendCode" class="btn btn-outline" type="button" style="width:100%; margin-top:.65rem">Send a new code</button>
+        <p id="verifyStatus" class="status-message" aria-live="polite"></p><button id="verifySubmit" class="btn btn-glow" type="submit" style="width:100%">Verify and sign in</button><button id="resendCode" class="btn btn-outline" type="button" style="width:100%; margin-top:.65rem">Send a new code</button>
       </form>
     </section>
     <p class="auth-foot">New to Solaris? <a href="signup.html">Create an account</a></p>
@@ -36,6 +36,7 @@
   </main>
   <script type="module">
     import { authClient } from './js/auth.js';
+    import { markLoginWelcome } from './js/motion.js';
     const loginForm = document.getElementById('loginForm');
     const emailInput = document.getElementById('loginEmail');
     const passwordInput = document.getElementById('loginPassword');
@@ -70,7 +71,7 @@
         if (loginResult.error) throw loginResult.error;
         await sendLoginOtp();
         sessionStorage.setItem('solaris-login-otp-email', currentEmail());
-        showOtpStep('Password accepted. A one-time code was sent to your email.');
+        showOtpStep('A one-time code was sent to your email.');
       } catch (error) {
         showStatus(status, getErrorMessage(error), 'error');
         loginButton.disabled = false;
@@ -82,7 +83,7 @@
       showStatus(verifyStatus, 'Sending a new code…');
       try {
         await sendLoginOtp();
-        showStatus(verifyStatus, 'A new code has been sent. Check your inbox.', 'success');
+        showStatus(verifyStatus, 'A new code has been sent.', 'success');
       } catch (error) { showStatus(verifyStatus, getErrorMessage(error), 'error'); }
       finally { button.disabled = false; }
     });
@@ -105,6 +106,7 @@
           sessionResult = await authClient.getSession();
         }
         sessionStorage.removeItem('solaris-login-otp-email');
+        markLoginWelcome();
         window.location.replace('dashboard.html');
       } catch (error) {
         showStatus(verifyStatus, getErrorMessage(error), 'error');
