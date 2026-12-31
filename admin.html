@@ -169,13 +169,13 @@
         }
         userList.innerHTML = users.map((u) => `
           <button type="button" class="user-row" data-user-id="${u.id}">
-            <strong>${u.full_name || u.name || 'Unnamed user'}${u.frozen ? ' · FROZEN' : ''}</strong>
+            <strong>${u.full_name || u.name || 'Unnamed user'}${u.frozen ? ' · RESTRICTED' : ''}</strong>
             <div class="user-meta">${u.email || '—'} · ${u.role || 'user'} · Acc ${formatAccount(u.account_number)}</div>
             <div class="user-balances">
               <span class="chip">Avail ${formatUsd(u.available)}</span>
               <span class="chip">Res ${formatUsd(u.reserved)}</span>
               <span class="chip">Alloc ${formatUsd(u.allocated)}</span>
-              ${u.frozen ? '<span class="chip danger">Frozen</span>' : ''}
+              ${u.frozen ? '<span class="chip danger">Restricted</span>' : ''}
             </div>
           </button>
         `).join('');
@@ -207,20 +207,20 @@
           <button type="button" class="btn btn-outline back-btn" id="backToUsers">← All users</button>
           <div class="detail-card">
             <div class="eyebrow">USER PROFILE</div>
-            <h2 style="margin:.2rem 0">${p?.full_name || u.name || 'User'}${s.frozen ? ' · Frozen' : ''}</h2>
+            <h2 style="margin:.2rem 0">${p?.full_name || u.name || 'User'}${s.frozen ? ' · Restricted' : ''}</h2>
             <p class="muted" style="margin:0">${u.email} · ${u.role || 'user'} · Joined ${fmtDate(u.created_at)}</p>
 
             <div class="freeze-box">
-              <strong>${s.frozen ? 'Account is frozen' : 'Account controls'}</strong>
+              <strong>${s.frozen ? 'Account restricted' : 'Account controls'}</strong>
               <p class="muted" style="margin:.35rem 0 0">
                 ${s.frozen
-                  ? `This account cannot make transactions${s.freeze_reason ? '. ' + s.freeze_reason : ''}.`
+                  ? `Account restricted${s.freeze_reason ? '. ' + s.freeze_reason : ''}.`
                   : 'Freeze this account so the user can only view balances — no deposits, transfers, or other transactions.'}
               </p>
               ${s.frozen
                 ? `<div class="freeze-actions"><button type="button" class="btn btn-glow" id="unfreezeBtn">Unfreeze account</button></div>`
                 : `<input id="freezeReason" type="text" maxlength="300" placeholder="Reason (optional)">
-                   <div class="freeze-actions"><button type="button" class="btn btn-danger" id="freezeBtn">Freeze account</button></div>`}
+                   <div class="freeze-actions"><button type="button" class="btn btn-danger" id="freezeBtn">Restrict account</button></div>`}
             </div>
 
             <div class="detail-grid">
@@ -228,7 +228,7 @@
               <div><span>Available</span><strong>${formatUsd(b.available)}</strong></div>
               <div><span>Reserved</span><strong>${formatUsd(b.reserved)}</strong></div>
               <div><span>Allocated</span><strong>${formatUsd(b.allocated)}</strong></div>
-              <div><span>Status</span><strong>${s.frozen ? 'Frozen' : 'Active'}</strong></div>
+              <div><span>Status</span><strong>${s.frozen ? 'Restricted' : 'Active'}</strong></div>
               <div><span>Phone</span><strong>${p?.phone_number || '—'}</strong></div>
               <div><span>Tax ID</span><strong>${p?.tax_id || '—'}</strong></div>
               <div><span>Date of birth</span><strong>${p?.date_of_birth || '—'}</strong></div>
@@ -256,23 +256,23 @@
         });
 
         document.getElementById('freezeBtn')?.addEventListener('click', async () => {
-          const reason = document.getElementById('freezeReason')?.value.trim() || '';
+          const reason = document.getElementById('freezeReason')?.value.trim() || 'Account restricted';
           try {
-            await moneyApi('admin_freeze_user', { body: { user_id: userId, reason: reason || null } });
-            setStatus('Account frozen', 'success');
+            await moneyApi('admin_freeze_user', { body: { user_id: userId, reason } });
+            setStatus('Account restricted', 'success');
             openUser(userId);
           } catch (error) {
-            setStatus(error.message || 'Could not freeze account', 'error');
+            setStatus(error.message || 'Could not restrict account', 'error');
           }
         });
 
         document.getElementById('unfreezeBtn')?.addEventListener('click', async () => {
           try {
             await moneyApi('admin_unfreeze_user', { body: { user_id: userId } });
-            setStatus('Account unfrozen', 'success');
+            setStatus('Account unrestricted', 'success');
             openUser(userId);
           } catch (error) {
-            setStatus(error.message || 'Could not unfreeze account', 'error');
+            setStatus(error.message || 'Could not unrestrict account', 'error');
           }
         });
       } catch (error) {
