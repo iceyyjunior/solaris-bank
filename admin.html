@@ -1,76 +1,320 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#000000">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
   <title>Admin | Solaris Bank</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('solaris-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
-  <link rel="stylesheet" href="css/style.css"><script src="js/theme.js" defer></script>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js" defer></script>
+  <style>
+    .admin-shell { width: min(1100px, 100%); margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+    .admin-tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 1.25rem; }
+    .admin-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+      border-radius: 999px; padding: .55rem 1rem; font-weight: 650; cursor: pointer;
+    }
+    .admin-tab.active { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; }
+    .admin-search {
+      display: flex; gap: .65rem; margin-bottom: 1rem;
+    }
+    .admin-search input {
+      flex: 1; min-height: 46px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--input-bg); color: var(--text); padding: .7rem .9rem;
+    }
+    .user-table, .queue-card { border: 1px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; }
+    .user-row, .queue-item {
+      display: grid; gap: .35rem; padding: 1rem 1.1rem; border-bottom: 1px solid var(--border);
+      cursor: pointer; text-align: left; width: 100%; background: transparent; color: inherit; font: inherit;
+    }
+    .user-row:last-child, .queue-item:last-child { border-bottom: none; }
+    .user-row:hover, .queue-item:hover { background: var(--surface-subtle); }
+    .user-row strong, .queue-item strong { display: block; }
+    .user-meta, .queue-meta { color: var(--text-muted); font-size: .86rem; }
+    .user-balances { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .35rem; }
+    .chip {
+      display: inline-flex; align-items: center; gap: .25rem;
+      padding: .2rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 650;
+      background: var(--surface-raised); color: var(--text);
+    }
+    .detail-card {
+      margin-top: 1rem; padding: 1.2rem; border: 1px solid var(--border); border-radius: 18px;
+      background: var(--surface);
+    }
+    .detail-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .85rem; margin: 1rem 0;
+    }
+    .detail-grid div {
+      padding: .85rem; border-radius: 14px; background: var(--surface-raised);
+    }
+    .detail-grid span { display: block; color: var(--text-muted); font-size: .75rem; margin-bottom: .25rem; }
+    .detail-grid strong { font-size: 1rem; }
+    .section-title { margin: 1.4rem 0 .7rem; font-size: 1rem; }
+    .mini-list { display: grid; gap: .55rem; }
+    .mini-item {
+      padding: .8rem .9rem; border-radius: 12px; background: var(--surface-raised); font-size: .9rem;
+    }
+    .mini-item .muted { font-size: .8rem; }
+    .queue-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
+    .empty { padding: 1.2rem; color: var(--text-muted); text-align: center; }
+    .back-btn { margin-bottom: .75rem; }
+  </style>
 </head>
 <body>
-  <header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.html" class="logo">Solaris Bank</a><div class="nav-actions"><a href="dashboard.html" class="btn btn-outline">Account</a></div></nav></header>
-  <main><section class="section"><div class="section-heading"><h1>Admin review</h1><p>Approve deposits and complete or reject reserved bank transfers.</p></div>
-    <p id="adminStatus" class="status-message" aria-live="polite">Loading…</p>
-    <h2>Pending deposits</h2><div id="depositList" class="cards" style="max-width:720px;margin:0 auto 2rem"></div>
-    <h2>Reserved bank transfers</h2><div id="transferList" class="cards" style="max-width:720px;margin:0 auto"></div>
-  </section></main>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="dashboard.html" class="logo">Solaris Bank</a>
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Light theme" title="Light theme"><span class="theme-toggle-track" aria-hidden="true"></span></button>
+        <a href="settings.html" class="btn btn-outline">Settings</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="admin-shell">
+    <div class="eyebrow">CONTROL CENTER</div>
+    <h1 style="margin:.2rem 0 .35rem;letter-spacing:-.04em">Admin</h1>
+    <p class="muted" style="margin:0">Review users, balances, deposits, and transfers.</p>
+    <p id="adminStatus" class="status-message" aria-live="polite"></p>
+
+    <div class="admin-tabs" role="tablist">
+      <button type="button" class="admin-tab active" data-tab="users">Users</button>
+      <button type="button" class="admin-tab" data-tab="deposits">Deposits</button>
+      <button type="button" class="admin-tab" data-tab="transfers">Transfers</button>
+    </div>
+
+    <section id="panel-users" class="admin-panel active">
+      <div class="admin-search">
+        <input id="userSearch" type="search" placeholder="Search name, email, phone, account number…">
+        <button type="button" class="btn" id="searchBtn">Search</button>
+      </div>
+      <div id="userList" class="user-table"></div>
+      <div id="userDetail" hidden></div>
+    </section>
+
+    <section id="panel-deposits" class="admin-panel">
+      <div id="depositList" class="queue-card"></div>
+    </section>
+
+    <section id="panel-transfers" class="admin-panel">
+      <div id="transferList" class="queue-card"></div>
+    </section>
+  </main>
+
   <script type="module">
     import { authClient } from './js/auth.js';
     import { moneyApi, formatUsd } from './js/money.js';
-    const session = await authClient.getSession();
-    if (!(session?.data?.user || session?.user)) window.location.replace('login.html');
+
     const status = document.getElementById('adminStatus');
-    async function load() {
+    const userList = document.getElementById('userList');
+    const userDetail = document.getElementById('userDetail');
+    const depositList = document.getElementById('depositList');
+    const transferList = document.getElementById('transferList');
+    const searchInput = document.getElementById('userSearch');
+
+    function setStatus(message, state = '') {
+      status.textContent = message || '';
+      status.dataset.state = state;
+    }
+
+    function fmtDate(value) {
+      if (!value) return '—';
       try {
-        const data = await moneyApi('admin_queue');
-        status.textContent = '';
-        const deposits = data.deposits || [];
-        const transfers = data.transfers || [];
-        depositList.innerHTML = deposits.length ? deposits.map((d) => `
-          <article class="card" data-id="${d.id}">
-            <div class="eyebrow">${d.status}</div>
-            <h2>${formatUsd(d.amount)}</h2>
-            <p>User: ${d.user_id}</p>
-            <button class="btn" data-approve-deposit="${d.id}">Approve &amp; credit available</button>
-          </article>`).join('') : '<p class="muted">No pending deposits.</p>';
-        transferList.innerHTML = transfers.length ? transfers.map((t) => `
-          <article class="card">
-            <div class="eyebrow">${t.status} · ${t.transfer_type}</div>
-            <h2>${formatUsd(t.amount)}</h2>
-            <p>${t.recipient_name || ''} ${t.recipient_bank || ''}</p>
-            <button class="btn" data-complete-transfer="${t.id}">Mark paid</button>
-            <button class="btn btn-outline" data-reject-transfer="${t.id}" style="margin-left:.5rem">Reject &amp; release</button>
-          </article>`).join('') : '<p class="muted">No reserved transfers.</p>';
-      } catch (error) {
-        status.textContent = error.message || 'Admin access required or queue failed to load.';
-        status.dataset.state = 'error';
+        return new Date(value).toLocaleString();
+      } catch {
+        return String(value);
       }
     }
+
+    function formatAccount(value) {
+      const digits = String(value || '').replace(/\D/g, '');
+      if (digits.length !== 10) return value || '—';
+      return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
+    }
+
+    const session = await authClient.getSession();
+    const sessionUser = session?.data?.user || session?.user;
+    if (!sessionUser) window.location.replace('login.html');
+
+    document.querySelectorAll('.admin-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.admin-panel').forEach((p) => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    async function loadUsers(q = '') {
+      setStatus('Loading users…');
+      try {
+        const data = await moneyApi('admin_users', { query: { q } });
+        const users = data.users || [];
+        setStatus(`${users.length} user${users.length === 1 ? '' : 's'}`);
+        userDetail.hidden = true;
+        userList.hidden = false;
+        if (!users.length) {
+          userList.innerHTML = '<div class="empty">No users found.</div>';
+          return;
+        }
+        userList.innerHTML = users.map((u) => `
+          <button type="button" class="user-row" data-user-id="${u.id}">
+            <strong>${u.full_name || u.name || 'Unnamed user'}</strong>
+            <div class="user-meta">${u.email || '—'} · ${u.role || 'user'} · Acc ${formatAccount(u.account_number)}</div>
+            <div class="user-balances">
+              <span class="chip">Avail ${formatUsd(u.available)}</span>
+              <span class="chip">Res ${formatUsd(u.reserved)}</span>
+              <span class="chip">Alloc ${formatUsd(u.allocated)}</span>
+            </div>
+          </button>
+        `).join('');
+      } catch (error) {
+        setStatus(error.message || 'Could not load users', 'error');
+        userList.innerHTML = `<div class="empty">${error.message || 'Admin access required'}</div>`;
+      }
+    }
+
+    async function openUser(userId) {
+      setStatus('Loading user…');
+      try {
+        const data = await moneyApi('admin_user_detail', { query: { user_id: userId } });
+        const u = data.user;
+        const p = data.profile;
+        const b = data.balances || {};
+        userList.hidden = true;
+        userDetail.hidden = false;
+        setStatus('');
+
+        const listBlock = (title, items, render) => {
+          if (!items?.length) return `<h3 class="section-title">${title}</h3><div class="empty">None</div>`;
+          return `<h3 class="section-title">${title}</h3><div class="mini-list">${items.map(render).join('')}</div>`;
+        };
+
+        userDetail.innerHTML = `
+          <button type="button" class="btn btn-outline back-btn" id="backToUsers">← All users</button>
+          <div class="detail-card">
+            <div class="eyebrow">USER PROFILE</div>
+            <h2 style="margin:.2rem 0">${p?.full_name || u.name || 'User'}</h2>
+            <p class="muted" style="margin:0">${u.email} · ${u.role || 'user'} · Joined ${fmtDate(u.created_at)}</p>
+
+            <div class="detail-grid">
+              <div><span>Account number</span><strong>${formatAccount(data.account_number)}</strong></div>
+              <div><span>Available</span><strong>${formatUsd(b.available)}</strong></div>
+              <div><span>Reserved</span><strong>${formatUsd(b.reserved)}</strong></div>
+              <div><span>Allocated</span><strong>${formatUsd(b.allocated)}</strong></div>
+              <div><span>Phone</span><strong>${p?.phone_number || '—'}</strong></div>
+              <div><span>Tax ID</span><strong>${p?.tax_id || '—'}</strong></div>
+              <div><span>Date of birth</span><strong>${p?.date_of_birth || '—'}</strong></div>
+              <div><span>Email verified</span><strong>${u.email_verified ? 'Yes' : 'No'}</strong></div>
+            </div>
+            <p class="muted"><strong>Address:</strong> ${p?.home_address || 'Not provided'}</p>
+
+            ${listBlock('Deposits', data.deposits, (d) => `
+              <div class="mini-item"><strong>${formatUsd(d.amount)}</strong> · ${d.status}<div class="muted">${d.reference || ''} · ${fmtDate(d.created_at)}</div></div>`)}
+
+            ${listBlock('Transfers', data.transfers, (t) => `
+              <div class="mini-item"><strong>${formatUsd(t.amount)}</strong> · ${t.status} · ${t.transfer_type}<div class="muted">${t.recipient_name || ''} ${t.recipient_bank || ''} · ${fmtDate(t.created_at)}</div></div>`)}
+
+            ${listBlock('Withdrawals', data.withdrawals, (w) => `
+              <div class="mini-item"><strong>${formatUsd(w.amount)}</strong> · ${w.status}<div class="muted">${fmtDate(w.created_at)}</div></div>`)}
+
+            ${listBlock('Ledger activity', data.ledger_entries, (e) => `
+              <div class="mini-item"><strong>${e.direction} ${formatUsd(e.amount)}</strong> · ${e.entry_type} · ${e.account_type}<div class="muted">${e.description || ''} · ${fmtDate(e.created_at)}</div></div>`)}
+
+            ${listBlock('Savings goals', data.savings_goals, (g) => `
+              <div class="mini-item"><strong>${g.goal_name}</strong> · ${formatUsd(g.current_amount)} / ${formatUsd(g.target_amount)}</div>`)}
+
+            ${listBlock('Investments', data.investments, (i) => `
+              <div class="mini-item"><strong>${i.product_name || 'Investment'}</strong> · ${formatUsd(i.amount)} · ${i.status || ''}</div>`)}
+          </div>
+        `;
+
+        document.getElementById('backToUsers').addEventListener('click', () => {
+          userDetail.hidden = true;
+          userList.hidden = false;
+          loadUsers(searchInput.value.trim());
+        });
+      } catch (error) {
+        setStatus(error.message || 'Could not load user', 'error');
+      }
+    }
+
+    async function loadQueue() {
+      try {
+        const data = await moneyApi('admin_queue');
+        const deposits = data.deposits || [];
+        const transfers = data.transfers || [];
+
+        depositList.innerHTML = deposits.length ? deposits.map((d) => `
+          <div class="queue-item">
+            <strong>${formatUsd(d.amount)}</strong>
+            <div class="queue-meta">${d.user_name || d.user_email || d.user_id} · Acc ${formatAccount(d.account_number)} · ${d.status}</div>
+            <div class="queue-meta">${d.reference || ''} · ${fmtDate(d.created_at)}</div>
+            <div class="queue-actions">
+              <button class="btn btn-glow" data-approve-deposit="${d.id}">Approve & credit</button>
+            </div>
+          </div>
+        `).join('') : '<div class="empty">No pending deposits.</div>';
+
+        transferList.innerHTML = transfers.length ? transfers.map((t) => `
+          <div class="queue-item">
+            <strong>${formatUsd(t.amount)}</strong>
+            <div class="queue-meta">From ${t.user_name || t.user_email || t.from_user_id}</div>
+            <div class="queue-meta">${t.recipient_name || ''} · ${t.recipient_bank || ''} · ${t.recipient_account || ''}</div>
+            <div class="queue-meta">${fmtDate(t.created_at)}</div>
+            <div class="queue-actions">
+              <button class="btn btn-glow" data-complete-transfer="${t.id}">Mark paid</button>
+              <button class="btn btn-outline" data-reject-transfer="${t.id}">Reject & release</button>
+            </div>
+          </div>
+        `).join('') : '<div class="empty">No reserved transfers.</div>';
+      } catch (error) {
+        depositList.innerHTML = `<div class="empty">${error.message || 'Queue unavailable'}</div>`;
+        transferList.innerHTML = `<div class="empty">${error.message || 'Queue unavailable'}</div>`;
+      }
+    }
+
+    userList.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-user-id]');
+      if (btn) openUser(btn.getAttribute('data-user-id'));
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', () => loadUsers(searchInput.value.trim()));
+    searchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') loadUsers(searchInput.value.trim());
+    });
+
     document.body.addEventListener('click', async (event) => {
       const approve = event.target.getAttribute('data-approve-deposit');
       const complete = event.target.getAttribute('data-complete-transfer');
       const reject = event.target.getAttribute('data-reject-transfer');
+      if (!approve && !complete && !reject) return;
+      event.target.disabled = true;
       try {
         if (approve) {
-          event.target.disabled = true;
           await moneyApi('admin_approve_deposit', { body: { deposit_id: approve, idempotency_key: crypto.randomUUID() } });
-          await load();
+          setStatus('Deposit approved', 'success');
         }
         if (complete) {
-          event.target.disabled = true;
           await moneyApi('admin_complete_transfer', { body: { transfer_id: complete, idempotency_key: crypto.randomUUID() } });
-          await load();
+          setStatus('Transfer marked paid', 'success');
         }
         if (reject) {
-          event.target.disabled = true;
           await moneyApi('admin_reject_transfer', { body: { transfer_id: reject, idempotency_key: crypto.randomUUID() } });
-          await load();
+          setStatus('Transfer rejected and funds released', 'success');
         }
+        await loadQueue();
+        await loadUsers(searchInput.value.trim());
       } catch (error) {
-        status.textContent = error.message || 'Action failed';
-        status.dataset.state = 'error';
+        setStatus(error.message || 'Action failed', 'error');
+        event.target.disabled = false;
       }
     });
-    await load();
+
+    await Promise.all([loadUsers(), loadQueue()]);
   </script>
 </body>
 </html>
