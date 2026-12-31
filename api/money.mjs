@@ -119,15 +119,125 @@ export default {
       if (request.method === 'GET' && action === 'admin_queue') {
         if (!requireAdmin(user)) return json(403, { error: 'Admin access required' });
         const deposits = await sql`
-          SELECT id, user_id, amount::text AS amount, currency, status, reference, created_at
-          FROM public.deposits WHERE status IN ('pending_review', 'awaiting_payment')
-          ORDER BY created_at ASC LIMIT 50`;
+          SELECT d.id, d.user_id, d.amount::text AS amount, d.currency, d.status, d.reference, d.notes, d.created_at,
+                 u.email AS user_email, u.name AS user_name, b.account_number
+          FROM public.deposits d
+          LEFT JOIN neon_auth."user" u ON u.id::text = d.user_id
+          LEFT JOIN public.bank_accounts b ON b.user_id = d.user_id
+          WHERE d.status IN ('pending_review', 'awaiting_payment')
+          ORDER BY d.created_at ASC LIMIT 50`;
         const transfers = await sql`
-          SELECT id, from_user_id, amount::text AS amount, currency, transfer_type, status,
-                 recipient_name, recipient_account, recipient_bank, created_at
-          FROM public.transfers WHERE status = 'reserved' AND transfer_type = 'bank'
-          ORDER BY created_at ASC LIMIT 50`;
-        return json(200, { deposits, transfers });
+          SELECT t.id, t.from_user_id, t.amount::text AS amount, t.currency, t.transfer_type, t.status,
+                 t.recipient_name, t.recipient_account, t.recipient_bank, t.created_at,
+                 u.email AS user_email, u.name AS user_name
+          FROM public.transfers t
+          LEFT JOIN neon_auth."user" u ON u.id::text = t.from_user_id
+          WHERE t.status = 'reserved' AND t.transfer_type = 'bank'
+          ORDER BY t.created_at ASC LIMIT 50`;
+        const withdrawals = await sql`
+          SELECT w.id, w.user_id, w.amount::text AS amount, w.currency, w.status, w.notes, w.created_at,
+                 u.email AS user_email, u.name AS user_name
+          FROM public.withdrawals w
+          LEFT JOIN neon_auth."user" u ON u.id::text = w.user_id
+          WHERE w.status = 'pending_review'
+          ORDER BY w.created_at ASC LIMIT 50`;
+        return json(200, { deposits, transfers, withdrawals });
+      }
+
+      if (request.method === 'GET' && action === 'admin_users') {
+        if (!requireAdmin(user)) return json(403, { error: 'Admin access required' });
+        const q = String(url.searchParams.get('q') || '').trim().toLowerCase();
+        const rows = await sql`
+          SELECT
+            u.id::text AS id,
+            u.email,
+            u.name,
+            u.role,
+            u."emailVerified" AS email_verified,
+            u."createdAt" AS created_at,
+            b.account_number,
+            p.full_name,
+            p.phone_number,
+            COALESCE(avail.balance, 0)::text AS available,
+            COALESCE(res.balance, 0)::text AS reserved,
+            COALESCE(alloc.balance, 0)::text AS allocated
+          FROM neon_auth."user" u
+          LEFT JOIN public.bank_accounts b ON b.user_id = u.id::text
+          LEFT JOIN public.account_profiles p ON p.user_id = u.id::text
+          LEFT JOIN public.ledger_accounts avail
+            ON avail.user_id = u.id::text AND avail.account_type = 'available' AND avail.currency = 'USD'
+          LEFT JOIN public.ledger_accounts res
+            ON res.user_id = u.id::text AND res.account_type = 'reserved' AND res.currency = 'USD'
+          LEFT JOIN public.ledger_accounts alloc
+            ON alloc.user_id = u.id::text AND alloc.account_type = 'allocated' AND alloc.currency = 'USD'
+          WHERE (
+            ${q} = ''
+            OR lower(coalesce(u.email, '')) LIKE ${'%' + q + '%'}
+            OR lower(coalesce(u.name, '')) LIKE ${'%' + q + '%'}
+            OR lower(coalesce(p.full_name, '')) LIKE ${'%' + q + '%'}
+            OR coalesce(b.account_number, '') LIKE ${'%' + q + '%'}
+            OR lower(coalesce(p.phone_number, '')) LIKE ${'%' + q + '%'}
+          )
+          ORDER BY u."createdAt" DESC NULLS LAST
+          LIMIT 100`;
+        return json(200, { users: rows, total: rows.length });
+      }
+
+      if (request.method === 'GET' && action === 'admin_user_detail') {
+        if (!requireAdmin(user)) return json(403, { error: 'Admin access required' });
+        const userId = String(url.searchParams.get('user_id') || '').trim();
+        if (!userId) return json(400, { error: 'user_id required' });
+
+        const users = await sql`
+          SELECT id::text AS id, email, name, role, "emailVerified" AS email_verified, "createdAt" AS created_at
+          FROM neon_auth."user" WHERE id = ${userId}::uuid LIMIT 1`;
+        if (!users[0]) return json(404, { error: 'User not found' });
+
+        const accountNumber = await getAccountNumber(userId);
+        await sql`SELECT public.ensure_user_ledger_accounts(${userId}, 'USD')`;
+
+        const balancesRows = await sql`
+          SELECT account_type, balance::text AS balance, currency
+          FROM public.ledger_accounts WHERE user_id = ${userId} ORDER BY account_type`;
+        const balances = { available: '0.00', reserved: '0.00', allocated: '0.00', currency: 'USD' };
+        for (const row of balancesRows) {
+          balances[row.account_type] = Number(row.balance).toFixed(2);
+          balances.currency = row.currency;
+        }
+
+        const profiles = await sql`SELECT * FROM public.account_profiles WHERE user_id = ${userId} LIMIT 1`;
+        const deposits = await sql`
+          SELECT id, amount::text AS amount, currency, status, reference, notes, created_at
+          FROM public.deposits WHERE user_id = ${userId} ORDER BY created_at DESC LIMIT 20`;
+        const transfers = await sql`
+          SELECT id, amount::text AS amount, currency, transfer_type, status, recipient_name, recipient_account, recipient_bank, created_at
+          FROM public.transfers WHERE from_user_id = ${userId} ORDER BY created_at DESC LIMIT 20`;
+        const withdrawals = await sql`
+          SELECT id, amount::text AS amount, currency, status, notes, created_at
+          FROM public.withdrawals WHERE user_id = ${userId} ORDER BY created_at DESC LIMIT 20`;
+        const entries = await sql`
+          SELECT id, account_type, entry_type, amount::text AS amount, direction, description, created_at
+          FROM public.ledger_entries WHERE user_id = ${userId}
+          ORDER BY created_at DESC LIMIT 30`;
+        const goals = await sql`
+          SELECT id, goal_name, target_amount::text AS target_amount, current_amount::text AS current_amount, target_date
+          FROM public.savings_goals WHERE user_id = ${userId} ORDER BY created_at DESC LIMIT 10`;
+        const investments = await sql`
+          SELECT id, product_name, amount::text AS amount, status, created_at
+          FROM public.investments WHERE user_id = ${userId} ORDER BY created_at DESC LIMIT 10`;
+
+        return json(200, {
+          user: users[0],
+          account_number: accountNumber,
+          balances,
+          profile: profiles[0] || null,
+          deposits,
+          transfers,
+          withdrawals,
+          ledger_entries: entries,
+          savings_goals: goals,
+          investments,
+        });
       }
 
       if (request.method !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -198,11 +308,7 @@ export default {
           INSERT INTO public.deposits (user_id, amount, currency, status, reference, notes)
           VALUES (${user.id}, ${amount}, ${currency}, 'pending_review', ${reference}, ${notes})
           RETURNING id, status, amount::text AS amount, currency, reference, created_at`;
-        return json(200, {
-          success: true,
-          deposit: rows[0],
-          account_number: accountNumber,
-        });
+        return json(200, { success: true, deposit: rows[0], account_number: accountNumber });
       }
 
       if (action === 'request_withdrawal') {
