@@ -55,6 +55,30 @@ async function getAccountNumber(userId) {
   return rows[0]?.account_number || null;
 }
 
+async function getFreezeStatus(userId) {
+  const rows = await sql`
+    SELECT frozen, freeze_reason, frozen_at, frozen_by, updated_at
+    FROM public.account_status WHERE user_id = ${userId} LIMIT 1`;
+  if (!rows[0]) return { frozen: false, freeze_reason: null, frozen_at: null, frozen_by: null };
+  return {
+    frozen: Boolean(rows[0].frozen),
+    freeze_reason: rows[0].freeze_reason || null,
+    frozen_at: rows[0].frozen_at || null,
+    frozen_by: rows[0].frozen_by || null,
+  };
+}
+
+async function assertNotFrozen(userId) {
+  const status = await getFreezeStatus(userId);
+  if (status.frozen) {
+    const err = new Error(status.freeze_reason || 'This account is frozen. Transactions are disabled.');
+    err.code = 'ACCOUNT_FROZEN';
+    err.status = status;
+    throw err;
+  }
+  return status;
+}
+
 export default {
   async fetch(request) {
     if (request.method === 'OPTIONS') {
@@ -84,6 +108,7 @@ export default {
       if (request.method === 'GET' && action === 'balances') {
         await sql`SELECT public.ensure_user_ledger_accounts(${user.id}, 'USD')`;
         const accountNumber = await getAccountNumber(user.id);
+        const freeze = await getFreezeStatus(user.id);
         const rows = await sql`
           SELECT account_type, currency, balance::text AS balance
           FROM public.ledger_accounts WHERE user_id = ${user.id} ORDER BY account_type`;
@@ -92,13 +117,14 @@ export default {
           balances[row.account_type] = Number(row.balance).toFixed(2);
           balances.currency = row.currency;
         }
-        return json(200, { user, balances, account_number: accountNumber });
+        return json(200, { user, balances, account_number: accountNumber, account_status: freeze });
       }
 
       if (request.method === 'GET' && action === 'profile') {
         const accountNumber = await getAccountNumber(user.id);
+        const freeze = await getFreezeStatus(user.id);
         const rows = await sql`SELECT * FROM public.account_profiles WHERE user_id = ${user.id} LIMIT 1`;
-        return json(200, { profile: rows[0] || null, account_number: accountNumber });
+        return json(200, { profile: rows[0] || null, account_number: accountNumber, account_status: freeze });
       }
 
       if (request.method === 'GET' && action === 'history') {
@@ -158,12 +184,15 @@ export default {
             b.account_number,
             p.full_name,
             p.phone_number,
+            COALESCE(s.frozen, false) AS frozen,
+            s.freeze_reason,
             COALESCE(avail.balance, 0)::text AS available,
             COALESCE(res.balance, 0)::text AS reserved,
             COALESCE(alloc.balance, 0)::text AS allocated
           FROM neon_auth."user" u
           LEFT JOIN public.bank_accounts b ON b.user_id = u.id::text
           LEFT JOIN public.account_profiles p ON p.user_id = u.id::text
+          LEFT JOIN public.account_status s ON s.user_id = u.id::text
           LEFT JOIN public.ledger_accounts avail
             ON avail.user_id = u.id::text AND avail.account_type = 'available' AND avail.currency = 'USD'
           LEFT JOIN public.ledger_accounts res
@@ -194,6 +223,7 @@ export default {
         if (!users[0]) return json(404, { error: 'User not found' });
 
         const accountNumber = await getAccountNumber(userId);
+        const freeze = await getFreezeStatus(userId);
         await sql`SELECT public.ensure_user_ledger_accounts(${userId}, 'USD')`;
 
         const balancesRows = await sql`
@@ -229,6 +259,7 @@ export default {
         return json(200, {
           user: users[0],
           account_number: accountNumber,
+          account_status: freeze,
           balances,
           profile: profiles[0] || null,
           deposits,
@@ -246,6 +277,44 @@ export default {
       const amount = Number(body.amount);
       const currency = (body.currency || 'USD').toUpperCase();
       const idempotencyKey = body.idempotency_key || crypto.randomUUID();
+
+      if (action === 'admin_freeze_user') {
+        if (!requireAdmin(user)) return json(403, { error: 'Admin access required' });
+        const targetId = String(body.user_id || '').trim();
+        if (!targetId) return json(400, { error: 'user_id required' });
+        if (targetId === user.id) return json(400, { error: 'You cannot freeze your own admin account' });
+        const reason = String(body.reason || 'Account restricted by admin').trim().slice(0, 300);
+        const exists = await sql`SELECT id::text AS id FROM neon_auth."user" WHERE id = ${targetId}::uuid LIMIT 1`;
+        if (!exists[0]) return json(404, { error: 'User not found' });
+        await sql`
+          INSERT INTO public.account_status (user_id, frozen, freeze_reason, frozen_at, frozen_by, updated_at)
+          VALUES (${targetId}, true, ${reason}, now(), ${user.id}, now())
+          ON CONFLICT (user_id) DO UPDATE SET
+            frozen = true,
+            freeze_reason = EXCLUDED.freeze_reason,
+            frozen_at = now(),
+            frozen_by = EXCLUDED.frozen_by,
+            updated_at = now()`;
+        const status = await getFreezeStatus(targetId);
+        return json(200, { success: true, account_status: status });
+      }
+
+      if (action === 'admin_unfreeze_user') {
+        if (!requireAdmin(user)) return json(403, { error: 'Admin access required' });
+        const targetId = String(body.user_id || '').trim();
+        if (!targetId) return json(400, { error: 'user_id required' });
+        await sql`
+          INSERT INTO public.account_status (user_id, frozen, freeze_reason, frozen_at, frozen_by, updated_at)
+          VALUES (${targetId}, false, null, null, null, now())
+          ON CONFLICT (user_id) DO UPDATE SET
+            frozen = false,
+            freeze_reason = null,
+            frozen_at = null,
+            frozen_by = null,
+            updated_at = now()`;
+        const status = await getFreezeStatus(targetId);
+        return json(200, { success: true, account_status: status });
+      }
 
       if (action === 'save_profile') {
         const fullName = String(body.full_name || '').trim();
@@ -269,6 +338,23 @@ export default {
           RETURNING *`;
         const accountNumber = await getAccountNumber(user.id);
         return json(200, { success: true, profile: rows[0], account_number: accountNumber });
+      }
+
+      // Money-moving actions: block if frozen
+      const moneyActions = new Set([
+        'bank_transfer', 'p2p_transfer', 'request_deposit', 'request_withdrawal',
+        'create_savings_goal', 'allocate_investment',
+      ]);
+      if (moneyActions.has(action)) {
+        try {
+          await assertNotFrozen(user.id);
+        } catch (freezeErr) {
+          return json(403, {
+            error: freezeErr.message,
+            code: 'ACCOUNT_FROZEN',
+            account_status: freezeErr.status || { frozen: true },
+          });
+        }
       }
 
       if (action === 'bank_transfer') {
