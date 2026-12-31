@@ -214,7 +214,7 @@
               <strong>${s.frozen ? 'Account is frozen' : 'Account controls'}</strong>
               <p class="muted" style="margin:.35rem 0 0">
                 ${s.frozen
-                  ? `Transactions are blocked. Reason: ${s.freeze_reason || 'Restricted by admin'}. Frozen ${fmtDate(s.frozen_at)}.`
+                  ? `This account cannot make transactions${s.freeze_reason ? '. ' + s.freeze_reason : ''}.`
                   : 'Freeze this account so the user can only view balances — no deposits, transfers, or other transactions.'}
               </p>
               ${s.frozen
@@ -256,9 +256,9 @@
         });
 
         document.getElementById('freezeBtn')?.addEventListener('click', async () => {
-          const reason = document.getElementById('freezeReason')?.value.trim() || 'Account restricted by admin';
+          const reason = document.getElementById('freezeReason')?.value.trim() || '';
           try {
-            await moneyApi('admin_freeze_user', { body: { user_id: userId, reason } });
+            await moneyApi('admin_freeze_user', { body: { user_id: userId, reason: reason || null } });
             setStatus('Account frozen', 'success');
             openUser(userId);
           } catch (error) {
