@@ -29,7 +29,7 @@ function ensureFrozenBanner(reason) {
     if (top?.parentNode) top.parentNode.insertBefore(banner, top.nextSibling);
     else appContent?.prepend(banner);
   }
-  banner.innerHTML = `<strong>Account frozen</strong><div class="muted" style="margin-top:.25rem">${reason || 'Transactions are disabled. You can still view your balance.'}</div>`;
+  banner.innerHTML = `<strong>Account unavailable</strong><div class="muted" style="margin-top:.25rem">${reason || 'Transactions are disabled. You can still view your balance.'}</div>`;
 }
 
 async function loadBalances() {
@@ -52,7 +52,7 @@ async function loadBalances() {
         fundingButton.style.pointerEvents = 'none';
       }
       if (fundingStatus) {
-        fundingStatus.textContent = 'Account frozen — deposits and transfers are disabled.';
+        fundingStatus.textContent = 'Transactions are currently unavailable on this account.';
         fundingStatus.dataset.state = 'error';
       }
     } else if (fundingStatus) {
