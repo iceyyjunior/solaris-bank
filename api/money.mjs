@@ -70,7 +70,7 @@ async function getFreezeStatus(userId) {
 async function assertNotFrozen(userId) {
   const status = await getFreezeStatus(userId);
   if (status.frozen) {
-    const err = new Error(status.freeze_reason || 'This account is currently unavailable for transactions.');
+    const err = new Error(status.freeze_reason || 'Account restricted.');
     err.code = 'ACCOUNT_FROZEN';
     err.status = status;
     throw err;
@@ -283,7 +283,7 @@ export default {
         if (!targetId) return json(400, { error: 'user_id required' });
         if (targetId === user.id) return json(400, { error: 'You cannot freeze your own account' });
         const rawReason = body.reason == null ? '' : String(body.reason).trim();
-        const reason = rawReason ? rawReason.slice(0, 300) : null;
+        const reason = rawReason ? rawReason.slice(0, 300) : 'Account restricted';
         const exists = await sql`SELECT id::text AS id FROM neon_auth."user" WHERE id = ${targetId}::uuid LIMIT 1`;
         if (!exists[0]) return json(404, { error: 'User not found' });
         await sql`
@@ -425,9 +425,10 @@ export default {
       }
 
       if (action === 'create_savings_goal') {
+        if (!Number.isFinite(Number(body.target_amount)) || Number(body.target_amount) <= 0) return json(400, { error: 'Goal name and target amount are required' });
         const goalName = String(body.goal_name || '').trim();
         const target = Number(body.target_amount);
-        if (!goalName || !Number.isFinite(target) || target <= 0) return json(400, { error: 'Goal name and target amount are required' });
+        if (!goalName) return json(400, { error: 'Goal name and target amount are required' });
         const rows = await sql`
           INSERT INTO public.savings_goals (user_id, goal_name, target_amount, target_date)
           VALUES (${user.id}, ${goalName}, ${target}, ${body.target_date || null})
@@ -466,7 +467,7 @@ export default {
       }
 
       if (action === 'admin_reject_transfer') {
-        if (!requireAdmin(user)) return json(400, { error: 'Admin access required' });
+        if (!requireAdmin(user)) return json(403, { error: 'Admin access required' });
         const transferId = body.transfer_id;
         if (!transferId) return json(400, { error: 'transfer_id required' });
         const rows = await sql`SELECT success, message FROM public.reject_bank_transfer(${transferId}::uuid, ${user.id}, ${idempotencyKey})`;
